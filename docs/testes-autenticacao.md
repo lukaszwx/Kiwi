@@ -37,3 +37,9 @@ Pendências: configurar credencial administrativa real para revogação/desativa
 - Testar CORS, HTTPS, 429/`Retry-After`, auditoria e falha fechada em staging.
 - Executar backup/restauração e rollback.
 - Completar MFA administrativo e autorização por proprietário/papel.
+
+## Configuração da prévia Vercel (18/12/2026)
+
+O aviso de acesso não configurado na branch `lukaszwx-continuar-desenvolvimento-kiwi` ocorria porque as seis variáveis públicas `NEXT_PUBLIC_FIREBASE_*` estavam cadastradas somente no ambiente Production da Vercel. Foram cadastradas também em Preview, com escopo específico desta branch, sem alterar Production nem gravar os valores no repositório.
+
+O Next.js incorpora essas variáveis no build: após mudar a configuração, é necessário gerar um novo deployment. Para autenticação com Google, o domínio estável da prévia também deve constar em Firebase Authentication > Configurações > Domínios autorizados. Não utilize credenciais administrativas no frontend. Os testes de autenticação antes bloqueados precisam ser repetidos no novo ambiente.
