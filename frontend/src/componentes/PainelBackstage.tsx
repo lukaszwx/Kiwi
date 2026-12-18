@@ -28,11 +28,13 @@ type Propriedades = {
   aoConferir: () => Promise<void>;
   aoRecuperarSenha: () => Promise<void>;
   aoSair: () => Promise<void>;
+  aoAlternarFavorito?: (universo: Universo, salvou: boolean) => Promise<void>;
 };
 
-function CartaoUniverso({ universo, aoAlterar }: {
+function CartaoUniverso({ universo, aoAlterar, aoAlternarFavorito }: {
   universo: Universo;
   aoAlterar?: (salvou: boolean) => void;
+  aoAlternarFavorito?: (universo: Universo, salvou: boolean) => Promise<void>;
 }) {
   return <article className="sala-card">
     <Link href={universo.destino} className="sala-card-link">
@@ -43,12 +45,12 @@ function CartaoUniverso({ universo, aoAlterar }: {
         <ArrowUpRight size={20} className="sala-seta" aria-hidden="true"/>
       </div>
     </Link>
-    <BotaoSalvar universo={universo} aoAlterar={aoAlterar}/>
+    <BotaoSalvar universo={universo} aoAlterar={aoAlterar} aoAlternarRemoto={aoAlternarFavorito}/>
   </article>;
 }
 
 export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNome, aoReenviar,
-  aoConferir, aoRecuperarSenha, aoSair }: Propriedades) {
+  aoConferir, aoRecuperarSenha, aoSair, aoAlternarFavorito }: Propriedades) {
   const [aba, setAba] = useState<Aba>("inicio");
   const [nome, setNome] = useState(perfil.displayName ?? "");
   const [salvando, setSalvando] = useState(false);
@@ -151,13 +153,13 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
           </section>
           <section className="sala-explorar" aria-labelledby="sala-explorar-titulo">
             <div className="sala-secao-cabecalho"><h2 id="sala-explorar-titulo">Explore a Kiwi.</h2><Link href="/">Ver início <ArrowUpRight size={16}/></Link></div>
-            <div className="sala-grade">{universos.map(u => <CartaoUniverso key={u.id} universo={u} aoAlterar={salvou => alterarFavorito(u.id, salvou)}/>)}</div>
+            <div className="sala-grade">{universos.map(u => <CartaoUniverso key={u.id} universo={u} aoAlterar={salvou => alterarFavorito(u.id, salvou)} aoAlternarFavorito={aoAlternarFavorito}/>)}</div>
           </section>
         </>}
 
         {aba === "salvos" && <section className="sala-explorar">
           <div className="sala-titulo-pagina"><h1>Seus salvos<span>.</span></h1><p>Itens de cultura e criação guardados neste navegador. Ainda não são sincronizados com a sua conta.</p></div>
-          {modulosSalvos.length ? <div className="sala-grade">{modulosSalvos.map(u => <CartaoUniverso key={u.id} universo={u} aoAlterar={salvou => alterarFavorito(u.id, salvou)}/>)}</div> :
+          {modulosSalvos.length ? <div className="sala-grade">{modulosSalvos.map(u => <CartaoUniverso key={u.id} universo={u} aoAlterar={salvou => alterarFavorito(u.id, salvou)} aoAlternarFavorito={aoAlternarFavorito}/>)}</div> :
             <div className="sala-vazio">
               <IconeKiwi tipo="collections" width="78" height="78"/>
               <h2>Ainda vazio.</h2><p>Salve seus universos favoritos enquanto explora a Kiwi.</p>

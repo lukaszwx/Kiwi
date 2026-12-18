@@ -16,11 +16,27 @@
 Revisar a política de privacidade, termos, cookies/consentimento quando necessário, coleta mínima, embeds, analytics, direitos autorais e identificação do responsável. Política de reembolso quando houver vendas. Acessibilidade e revisão jurídica conforme o escopo real.
 
 ## Estado atual
-Spring Security permite GET /api/v1/saude publicamente e GET /api/v1/identidade exclusivamente com ID token Firebase válido. A verificação usa RS256, chaves públicas oficiais e claims validados no servidor, sem chave administrativa. Nenhuma gravação é oferecida pelo backend. O Backstage envia dados diretamente ao Firebase Authentication, apenas para testes de identidade. A validação criptográfica não verifica a revogação ou desativação da conta em tempo real: antes de operações sensíveis será necessário integrar a verificação administrativa (ADC/credencial gerenciada), além de autorização por recurso. Políticas de storage, CORS, rate limiting e auditoria continuam pendentes. Nenhum perfil no navegador confere acesso às rotas privadas. Não use esta base como atestado de segurança de produção.
+Spring Security permite GET /api/v1/saude publicamente e exige ID token Firebase nas rotas privadas existentes. A verificação usa RS256, chaves públicas oficiais e claims validados no servidor. O backend já aplica estado ATIVO, autorização central, CORS, limites por UID e auditoria de favoritos. A verificação administrativa de revogação pode ser ativada por Firebase Admin/ADC. Políticas de storage, MFA, autorização completa de módulos futuros e implantação real continuam pendentes. Nenhum perfil no navegador confere acesso às rotas privadas. Não use esta base como atestado de segurança de produção.
 
 ## Configuração do Firebase Authentication (prévia)
 - E-mail/senha e Google habilitados conforme confirmação do responsável. O domínio da Vercel foi conferido no retorno público da configuração Firebase. Autorizar apenas domínios usados nos testes.
-- Ativar proteção contra enumeração de e-mail e definir política de senha obrigatória com comprimento mínimo de 12 caracteres (o frontend sozinho não garante a política). Em consulta à API de política de senha, o modo retornou ENFORCE, porém o mínimo permaneceu 6. Um cadastro temporário com 8 caracteres foi aceito e a conta excluída. A configuração precisa ser corrigida e retestada antes de abrir cadastros ao público.
+- Política mínima de senha configurada para 12 caracteres e proteção contra enumeração de e-mail confirmadas pelo responsável; o frontend também exige pelo menos 12 caracteres no cadastro.
 - Não habilitar Firestore ou Storage até preparar suas regras. Não publicar chaves de conta de serviço.
 - Validar cadastro, confirmação de e-mail, redefinição de senha, acesso com Google e saída com contas de teste antes do lançamento.
 - A sessão de identidade permanece na aba. Não usar dados do perfil como prova de autorização. Os salvos locais contêm apenas IDs de universos públicos, compartilhados no navegador, sem UID, tokens, dados privados ou acesso ao banco.
+- Os favoritos autenticados são vinculados ao UID do token Firebase e persistidos em tabela própria no PostgreSQL. O backend valida os IDs permitidos e não confia em UID, usuário ou papel enviados pelo navegador. A sincronização mantém o navegador funcional offline; quando a API está indisponível, o fallback continua sendo o armazenamento local.
+- Contas suspensas ou excluídas são negadas pelo estado `usuarios.status` antes de operar favoritos. A revogação/desativação em tempo real pode ser habilitada com `FIREBASE_ADMIN_REVOGACAO=true` e credencial gerenciada via ADC.
+- `/api/v1/favoritos` aplica limite por UID: 60 leituras e 30 alterações por minuto. O excesso retorna 429 e `Retry-After`.
+- Eventos de segurança de favoritos são gravados em `auditoria_seguranca`, sem tokens ou senhas.
+
+## Pendências externas e funcionais
+
+- Fornecer ADC/credencial administrativa ao ambiente antes de habilitar a verificação real de revogação.
+- Validar revogação, desativação e falha fechada em staging com contas temporárias.
+- Separar roles de migração e runtime no PostgreSQL.
+- Configurar Neon/Railway, PostgreSQL com TLS, secrets, HTTPS, backup e rollback.
+- Configurar a origem CORS de produção e executar smoke test real.
+- Executar o build Docker em ambiente com Docker.
+- Implementar MFA administrativo e autorização completa por proprietário/papel.
+- Completar auditoria administrativa, observabilidade, rate limiting distribuído e testes de abuso.
+- Implantar somente após o smoke test e a revisão dos resultados pendentes.

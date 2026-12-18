@@ -4,9 +4,10 @@ import { Bookmark, Check } from "lucide-react";
 import type { Universo } from "../dados/universos";
 import { definirSalvo, usarSalvos } from "../servicos/salvos";
 
-export function BotaoSalvar({ universo, aoAlterar, classe = "" }: {
+export function BotaoSalvar({ universo, aoAlterar, aoAlternarRemoto, classe = "" }: {
   universo: Universo;
   aoAlterar?: (salvou: boolean) => void;
+  aoAlternarRemoto?: (universo: Universo, salvou: boolean) => Promise<void>;
   classe?: string;
 }) {
   const salvos = usarSalvos();
@@ -17,6 +18,7 @@ export function BotaoSalvar({ universo, aoAlterar, classe = "" }: {
       definirSalvo(universo.id, !salvo);
       setFalha(false);
       aoAlterar?.(!salvo);
+      void aoAlternarRemoto?.(universo, !salvo);
     } catch { setFalha(true); }
   }
   return <div className={`controle-salvar ${classe}`}>

@@ -21,3 +21,5 @@ server:
 kiwi:
   firebase:
     projeto-id: ${FIREBASE_PROJETO_ID:}
+    admin-verificacao-habilitada: ${FIREBASE_ADMIN_REVOGACAO:false}
+  frontend-origem: ${KIWI_FRONTEND_ORIGEM:http://localhost:3000}

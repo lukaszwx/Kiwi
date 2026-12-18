@@ -13,6 +13,27 @@ Em teste adicional, o responsável confirmou os métodos e-mail/senha e Google h
 
 O responsável confirmou o acesso com Google, cadastro com e-mail, confirmação de endereço e recuperação de senha, incluindo novo login após redefinição. A saída foi testada no navegador com identidade simulada. A alteração real do nome de exibição foi testada com uma conta temporária e conferida via consulta ao Firebase; a conta foi removida. A consulta de política retornou modo ENFORCE e comprimento mínimo de 6, não 12, e a criação direta de conta com 8 caracteres foi aceita. Essa segunda conta temporária também foi removida.
 
+Em atualização posterior, o responsável confirmou a configuração mínima de senha para 12 caracteres e a proteção contra enumeração de e-mail. Essas políticas já ficam exigidas no frontend e devem ser revalidadas em cada ambiente real.
+
 Na versão Backstage, mais 5 testes de navegador passaram, totalizando 12: painel autenticado e navegação, persistência e desfazer de salvos, edição de perfil e recuperação simuladas, saída no mobile sem overflow, e salvos locais pela Home. Os testes de interface simulam o provedor, sem disparar e-mails.
 
-Pendências: corrigir e retestar política mínima no Firebase, confirmar proteção contra enumeração, revogação de tokens, autorização de negócio e proteção contra abuso. O Java libera somente identidade autenticada; os demais módulos privados continuam fechados. O backend não está implantado. A prévia não está pronta para o lançamento público.
+A etapa de favoritos autenticados cobre migração PostgreSQL, restrição aos universos conhecidos, exclusão em cascata e exigência de autenticação Bearer no backend. A interface mantém o fallback local e sincroniza os favoritos ao entrar em Backstage; a API deve ser configurada por `NEXT_PUBLIC_API_URL`.
+
+## Resultado da execução em 18/12/2026
+
+- TypeScript sem erros.
+- Build de produção Next.js aprovado.
+- Playwright: 6 testes aprovados e 6 testes bloqueados pela ausência de configuração Firebase válida no ambiente.
+- Foram aprovados navegação, ferramentas locais, cadastro curto e salvamento público sem conta.
+- Os testes autenticados continuam dependendo de configuração real ou simulada completa do Firebase.
+
+Pendências: configurar credencial administrativa real para revogação/desativação, implementar autorização completa de módulos privados, MFA, proteção contra abuso e implantação. O Java já cobre identidade, estado da conta, favoritos autenticados e auditoria básica; os demais módulos privados continuam fechados. O backend não está implantado. A prévia não está pronta para o lançamento público.
+
+## Pendências externas registradas
+
+- Validar revogação/desativação real com ADC em staging ou produção.
+- Provisionar Neon/Railway e secrets de ambiente.
+- Executar o build Docker em ambiente com Docker.
+- Testar CORS, HTTPS, 429/`Retry-After`, auditoria e falha fechada em staging.
+- Executar backup/restauração e rollback.
+- Completar MFA administrativo e autorização por proprietário/papel.

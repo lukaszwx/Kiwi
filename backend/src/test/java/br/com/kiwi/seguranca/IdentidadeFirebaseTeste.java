@@ -206,7 +206,7 @@ class IdentidadeFirebaseTeste {
     }
 
     @Test void configuracaoAusenteFalhaFechada() {
-        var decoder = new ConfiguracaoFirebase().decodificadorFirebase("");
+        var decoder = new ConfiguracaoFirebase().decodificadorFirebase("", false);
         assertThrows(org.springframework.security.oauth2.jwt.JwtException.class, () -> decoder.decode("token"));
     }
 }

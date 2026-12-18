@@ -22,6 +22,12 @@ import org.springframework.security.oauth2.jwt.JwtIssuerValidator;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.web.client.RestTemplate;
+import com.google.auth.oauth2.GoogleCredentials;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.FirebaseOptions;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthException;
+import java.io.IOException;
 
 @Configuration
 public class ConfiguracaoFirebase {
@@ -33,7 +39,10 @@ public class ConfiguracaoFirebase {
     private static final Set<String> PROVEDORES_PERMITIDOS = Set.of("password", "google.com");
 
     @Bean
-    JwtDecoder decodificadorFirebase(@Value("${kiwi.firebase.projeto-id:}") String projeto) {
+    JwtDecoder decodificadorFirebase(
+        @Value("${kiwi.firebase.projeto-id:}") String projeto,
+        @Value("${kiwi.firebase.admin-verificacao-habilitada:false}") boolean verificacaoAdministrativa
+    ) {
         if (projeto == null || projeto.isBlank()) {
             // Sem configuração, a autenticação falha fechada; o health check segue disponível.
             return token -> { throw new BadJwtException("Autenticacao indisponivel"); };
@@ -42,7 +51,31 @@ public class ConfiguracaoFirebase {
             throw new IllegalArgumentException("Identificador Firebase invalido");
         }
 
-        return criarDecodificador(projeto, CHAVES_PUBLICAS);
+        var decodificador = criarDecodificador(projeto, CHAVES_PUBLICAS);
+        if (!verificacaoAdministrativa) return decodificador;
+        inicializarFirebaseAdministrativo(projeto);
+        return token -> {
+            try {
+                FirebaseAuth.getInstance().verifyIdToken(token, true);
+            } catch (FirebaseAuthException erro) {
+                throw new BadJwtException("Token revogado ou conta indisponivel", erro);
+            }
+            return decodificador.decode(token);
+        };
+    }
+
+    private void inicializarFirebaseAdministrativo(String projeto) {
+        if (!FirebaseApp.getApps().isEmpty()) return;
+        try {
+            var opcoes = FirebaseOptions.builder()
+                .setCredentials(GoogleCredentials.getApplicationDefault())
+                .setProjectId(projeto)
+                .build();
+            FirebaseApp.initializeApp(opcoes);
+        } catch (IOException erro) {
+            throw new IllegalStateException(
+                "Credencial administrativa Firebase indisponivel; autenticacao privada foi negada", erro);
+        }
     }
 
     // Método interno reaproveitado nos testes com uma chave RSA gerada localmente.

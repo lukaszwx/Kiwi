@@ -16,9 +16,13 @@
 - [x] Verificação criptográfica de ID tokens no Java; testes locais e com token Firebase real
 - [x] Testar Google, confirmação e recuperação de e-mail em navegador real (confirmados pelo responsável)
 - [x] Backstage autenticado com edição de nome, configurações de conta, navegação responsiva e salvos locais
-- [ ] Corrigir política de senha mínima no Firebase (API retornou mínimo 6; esperado 12)
-- [ ] Favoritos por usuário sincronizados pelo Java/PostgreSQL
-- [ ] Revogação de tokens, autorização por recurso, proteção contra abuso e implantação do backend
+- [x] Corrigir política de senha mínima no Firebase (mínimo confirmado em 12 caracteres)
+- [x] Favoritos por usuário sincronizados pelo Java/PostgreSQL
+  - ✅ Concluído em 18/12/2026: migração V2, favoritos por UID, endpoints GET/PUT/DELETE, fallback local e testes de banco/segurança.
+- [ ] Revogação real em staging/produção, autorização por recurso completa, proteção contra abuso e implantação do backend
+  - ✅ Código preparado: Firebase Admin/ADC, status ATIVO, papel ADMIN, rate limit por UID, auditoria V3 e validação de produção.
+  - ⚠️ Pendente externo: credencial real, ADC no provedor, Neon/Railway, staging HTTPS/CORS, build Docker local e implantação.
+  - ⚠️ Pendente funcional: MFA administrativo, auditoria administrativa completa, autorização por proprietário/papel e testes de revogação em staging.
 - [x] Três ferramentas de cor locais
 - [x] API de saúde e migração inicial
 - [ ] Integração e revisão visual em dispositivos reais

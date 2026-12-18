@@ -23,9 +23,10 @@ JDK Temurin 21.0.13.1, Spring Boot 3.5.8, PostgreSQL 17.12.
 | Grupo | Executados | Falhas | Erros | Ignorados |
 |---|---:|---:|---:|---:|
 | Segurança HTTP (MockMvc) | 26 | 0 | 0 | 0 |
-| Integração Spring Boot, PostgreSQL e Flyway | 14 | 0 | 0 | 0 |
+| Integração Spring Boot, PostgreSQL e Flyway | 18 | 0 | 0 | 0 |
 | Identidade Firebase (RSA, JWKS local e HTTP MockMvc) | 36 | 0 | 0 | 0 |
-| Total | 76 | 0 | 0 | 0 |
+| Configuração de implantação | 3 | 0 | 0 | 0 |
+| Total | 83 | 0 | 0 | 0 |
 
 Maven clean verify: BUILD SUCCESS. JAR executável empacotado.
 
@@ -35,10 +36,27 @@ Maven clean verify: BUILD SUCCESS. JAR executável empacotado.
 - Rotas privadas e rotas não liberadas negadas.
 - Métodos não permitidos sobre saúde (inclusive com CSRF válido).
 - Identidades de teste e cabeçalhos forjados não contornam bloqueios.
-- Migração Flyway v1 aplicada sobre PostgreSQL 17 real.
+- Migrações Flyway v1 e v2 aplicadas sobre PostgreSQL 17 real.
 - UUID, papel USUARIO e status padrão criados corretamente.
 - Restrições de UID, e-mail, slug, status, papel, chaves estrangeiras e favoritos duplicados.
 - Cascata de favoritos ao excluir publicação e privilégios negados a uma role sem concessão.
+- Favoritos de universos restritos a IDs conhecidos, duplicados evitados pela chave primária e remoção em cascata ao excluir o usuário.
+- Consulta a `/api/v1/favoritos` sem Bearer retorna 401.
+- Migração Flyway V3 cria a auditoria sem armazenar token ou segredo.
+- Conta suspensa é rejeitada pelo serviço de autorização.
+- Configuração de produção exige variáveis, PostgreSQL TLS e origem HTTPS.
+
+## Limites da aprovação atual
+
+Os 83 testes cobrem o código local e PostgreSQL temporário. Não foram aprovados:
+
+- Revogação/desativação real com credencial administrativa Firebase em staging.
+- Configuração Neon/Railway real.
+- Conexão TLS e separação de roles de banco em produção.
+- Build Docker local, pois Docker não está instalado no ambiente atual.
+- Smoke test HTTPS/CORS, backup/restauração e rollback em staging.
+- MFA administrativo e autorização por proprietário/papel em módulos futuros.
+- Rate limiting distribuído entre múltiplas instâncias.
 
 ### Verificação adicional do JAR
 
@@ -71,7 +89,7 @@ Os testes unitários/de integração da identidade também exercitam assinaturas
 
 ## Limites
 
-A aprovação cobre a base existente, não funcionalidades futuras. A validação de assinatura e claims do Firebase não consulta revogação/desativação da conta em tempo real; um token válido pode continuar aceito até expirar. Revogação, autenticação real com Google, confirmação/recuperação de e-mail, autorização granular e por proprietário, perfis, rate limiting, Storage, CORS e auditoria serão testados quando implementados. O Neon e o Railway reais ainda não foram
+A aprovação cobre a base existente, não funcionalidades futuras. Por padrão, a validação de assinatura e claims não consulta revogação/desativação administrativa em tempo real; ela pode ser ativada com credencial ADC e `FIREBASE_ADMIN_REVOGACAO=true`. Revogação real, MFA administrativo, autorização granular por proprietário, Storage, implantação Neon/Railway e rate limiting distribuído continuam pendentes de staging/produção. Google, confirmação e recuperação já foram validados em ambiente real; a suite atual continua exercitando o modo local seguro. O Neon e o Railway reais ainda não foram
 configurados; o PostgreSQL de teste não é um teste de configuração de produção.
 A imagem Docker foi preparada para rodar a compilação e testes como usuário
 sem privilégios, mas Docker não estava disponível no ambiente para verificar o build.

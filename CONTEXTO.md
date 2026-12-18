@@ -1,0 +1,56 @@
+# Contexto atual da Kiwi
+
+## Estado aprovado
+
+- Fundacao Next.js, Spring Boot, PostgreSQL 17 e Flyway.
+- Home responsiva, navegacao, design system preliminar e tres ferramentas locais de cor.
+- Backstage com Firebase Auth, Google, e-mail/senha, confirmacao, recuperacao e perfil.
+- Verificacao criptografica de ID tokens Firebase no Java.
+- API publica de saude implementada.
+- API autenticada de identidade implementada.
+- Favoritos por usuario sincronizados pelo Java/PostgreSQL.
+- Fallback local para os salvos, sem dados pessoais no localStorage.
+
+## Ultima entrega concluida
+
+Em 18/12/2026 foi concluida a etapa de favoritos autenticados:
+
+1. Criada migracao Flyway V2 com a tabela `favoritos_universos`.
+2. Criados `GET`, `PUT` e `DELETE` em `/api/v1/favoritos`.
+3. O UID veio exclusivamente do ID token Firebase autenticado.
+4. O backend aceitou somente os universos `discover`, `radio`, `tools` e `collections`.
+5. O frontend manteve os favoritos locais e sincronizou com a API quando configurada.
+6. CORS foi limitado pela configuracao `KIWI_FRONTEND_ORIGEM`.
+7. Foram atualizados README, arquitetura, seguranca, kanban e testes.
+
+## Estado de seguranca em 18/12/2026
+
+- Backend: 83 testes aprovados, 0 falhas e 0 erros no Maven.
+- Frontend: TypeScript aprovado e build de producao Next.js aprovado.
+- Playwright: 6 testes aprovados; 6 testes autenticados ficaram bloqueados pela ausencia de configuracao Firebase valida no ambiente.
+- PostgreSQL temporario 17 usado sem Docker ou credenciais de producao.
+- Verificacao de revogacao Firebase foi preparada via Firebase Admin SDK e ADC; a credencial real ainda precisa ser fornecida ao ambiente.
+- Estado ATIVO, papel ADMIN e isolamento por UID foram centralizados no backend.
+- Favoritos possuem limite por UID e auditoria persistente.
+- Perfil `producao` valida variaveis obrigatorias, PostgreSQL TLS e origem HTTPS.
+- CI inclui build Docker do backend; Docker nao estava instalado no ambiente local desta execucao.
+
+## Pendencias conhecidas
+
+- Configurar a credencial administrativa real e habilitar verificacao de revogacao/desativacao.
+- Validar revogacao e desativacao em staging com Firebase real.
+- Provisionar Neon/PostgreSQL com TLS, papel de migracao e papel de runtime separados.
+- Configurar a origem HTTPS real e executar smoke test de CORS em staging.
+- Executar o build Docker em ambiente com Docker instalado.
+- Configurar secrets/ADC no provedor sem armazenar credenciais no Git.
+- Testar 429, Retry-After, auditoria e falha fechada em ambiente implantado.
+- Implementar autenticacao administrativa, MFA e auditoria administrativa completa.
+- Completar autorizacao por recurso e papeis de negocio nos modulos futuros.
+- Implementar backups, restauracao, observabilidade e procedimento de rollback.
+- Realizar revisao visual e testes reais em dispositivos antes do lancamento.
+
+## Nao atribuir como concluido
+
+- Descoberta completa, radio, administracao, MFA admin, Collections completo e publicacoes nao possuem implementacao completa.
+- O backend nao esta implantado.
+- Os E2E autenticados simulados nao comprovam a configuracao Firebase real do ambiente.

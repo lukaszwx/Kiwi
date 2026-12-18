@@ -9,7 +9,9 @@ Marca independente de cultura, arte, música, design e tecnologia.
 - Três ferramentas locais: paleta, contraste e gradiente.
 - Backend Java 21, Spring Boot, Spring Security, PostgreSQL e Flyway.
 - A API expõe uma rota pública de saúde e uma rota de identidade que exige ID token Firebase. Demais rotas estão fechadas.
-- Backstage usa Firebase Auth para a fase de testes de conta (Google, e-mail/senha, confirmação, recuperação e nome de exibição); curadoria musical e painel administrativo ainda não são serviços completos. O Java verifica ID tokens na rota de identidade; módulos de usuário e administração continuam bloqueados.
+- Backstage usa Firebase Auth para a fase de testes de conta (Google, e-mail/senha, confirmação, recuperação e nome de exibição); curadoria musical e painel administrativo ainda não são serviços completos. O Java verifica ID tokens nas rotas autenticadas de identidade e favoritos; módulos de usuário e administração continuam bloqueados.
+- Os favoritos ficam no armazenamento local sem conta e podem ser sincronizados pelo endpoint autenticado `/api/v1/favoritos` quando `NEXT_PUBLIC_API_URL` aponta para o Java.
+- Em produção, habilite `FIREBASE_ADMIN_REVOGACAO=true` e configure `GOOGLE_APPLICATION_CREDENTIALS`/ADC. Essa opção verifica revogação e desativação da conta em cada token.
 - Todas as senhas e credenciais reais devem ficar fora do Git.
 
 ## Executar o frontend
@@ -55,6 +57,16 @@ Os salvos de universos públicos funcionam no armazenamento local do navegador; 
 ## Publicação
 
 Frontend: projeto Vercel com diretório raiz `frontend`. Backend: serviço Java separado (Railway como candidato), variáveis secretas configuradas no provedor. A autenticação nesta prévia é exclusiva para testes de identidade; não libere funções privadas nem abra o lançamento público antes dos testes de revogação, autorização granular, proteção contra abuso e revisão das políticas definitivas.
+
+## Pendências antes da implantação
+
+- Fornecer credencial administrativa Firebase real via ADC e habilitar `FIREBASE_ADMIN_REVOGACAO=true`.
+- Implantar PostgreSQL com URL TLS e executar as migrações V1, V2 e V3 em staging.
+- Definir uma origem HTTPS real em `KIWI_FRONTEND_ORIGEM` e testar CORS.
+- Executar o build Docker em ambiente com Docker disponível.
+- Testar revogação, desativação, rate limiting, auditoria e falha fechada em staging.
+- Completar autorização por proprietário/papel dos módulos privados e MFA administrativo.
+- Configurar Neon/Railway, secrets, backups/restauração, observabilidade e smoke test HTTPS.
 
 ## Idioma do código
 

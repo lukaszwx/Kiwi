@@ -23,10 +23,21 @@ GET/PATCH/DELETE /usuarios/me
 GET/POST /publicacoes; GET /publicacoes/:slug; PATCH/DELETE /publicacoes/:id
 GET /categorias; GET /colecoes; GET /colecoes/:slug
 GET /radio/playlists
-GET /favoritos; PUT/DELETE /favoritos/:id
+GET /favoritos (implementado: exige Bearer, retorna os universos favoritos do UID)
+PUT/DELETE /favoritos/:id (implementado: opera somente nos IDs de universos permitidos)
+Auditoria de segurança persistida em tabela própria para sucessos e negacoes de favoritos.
+
+## Pendências de implantação
+
+- Configurar ADC/Firebase Admin no ambiente implantado.
+- Separar roles de migração e runtime no PostgreSQL.
+- Validar PostgreSQL TLS em staging e produção.
+- Configurar observabilidade, backup, restauração e rollback.
+- Configurar HSTS no gateway/provedor; o backend envia CSP, frame, referrer e cache.
+- Implementar e testar os módulos privados antes de remover os bloqueios por padrão.
 POST /arquivos
 GET /admin/metricas; GET /admin/auditoria
 
-Apenas saúde é pública. A rota de identidade usa Spring Security Resource Server, RS256 e chaves públicas oficiais do Firebase, com emissor e audiência vinculados ao FIREBASE_PROJETO_ID. Nenhuma permissão de negócio é atribuída aos claims. Rotas de usuários, conteúdo e administração permanecem fechadas. Revogação/desativação de conta e autorizações por recurso ainda não estão implementadas.
+Apenas saúde é pública. A rota de identidade usa Spring Security Resource Server, RS256 e chaves públicas oficiais do Firebase, com emissor e audiência vinculados ao FIREBASE_PROJETO_ID. Nenhuma permissão de negócio é atribuída aos claims. Os favoritos exigem Bearer, consultam o status ATIVO e aplicam limite por UID. Rotas de usuários, conteúdo e administração permanecem fechadas. Revogação/desativação em tempo real pode ser ativada pelo Firebase Admin/ADC, mas ainda depende de credencial real e validação em staging. Autorizações por recurso dos módulos futuros continuam pendentes.
 Respostas de sucesso incluem sucesso/dados; erros, código, mensagem e lista de erros por campo. Não retornar rastros de exceção.
 Os módulos de mídia, radio, categorias e auditoria terão migrações e testes quando implementados. UUID não é autorização.

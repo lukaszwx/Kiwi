@@ -41,6 +41,16 @@ export function definirSalvo(id: IdUniverso, salvar: boolean): void {
   window.dispatchEvent(new Event(EVENTO));
 }
 
+export function substituirSalvos(ids: IdUniverso[]): void {
+  const validos = [...new Set(ids.filter(id => permitidos.has(id)))];
+  window.localStorage.setItem(CHAVE, JSON.stringify(validos));
+  window.dispatchEvent(new Event(EVENTO));
+}
+
+export function lerSalvosLocais(): IdUniverso[] {
+  return interpretar(window.localStorage.getItem(CHAVE) ?? "[]");
+}
+
 export function usarSalvos(): IdUniverso[] {
   const valor = useSyncExternalStore(observar, ler, () => "[]");
   return useMemo(() => interpretar(valor), [valor]);

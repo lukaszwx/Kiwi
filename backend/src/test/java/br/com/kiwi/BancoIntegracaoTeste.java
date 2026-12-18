@@ -1,5 +1,7 @@
 package br.com.kiwi;
 
+import br.com.kiwi.seguranca.AutorizacaoServico;
+import br.com.kiwi.seguranca.ContaNaoAtivaExcecao;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -35,6 +37,7 @@ class BancoIntegracaoTeste {
 
     @Autowired JdbcTemplate consultas;
     @Autowired MockMvc cliente;
+    @Autowired AutorizacaoServico autorizacao;
 
     private static EmbeddedPostgres iniciarBanco() {
         try {
@@ -82,6 +85,12 @@ class BancoIntegracaoTeste {
         Integer migracoes = consultas.queryForObject(
             "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '1' AND success", Integer.class);
         assertEquals(1, migracoes);
+        Integer migracoesFavoritos = consultas.queryForObject(
+            "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '2' AND success", Integer.class);
+        assertEquals(1, migracoesFavoritos);
+        Integer migracoesAuditoria = consultas.queryForObject(
+            "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '3' AND success", Integer.class);
+        assertEquals(1, migracoesAuditoria);
         cliente.perform(get("/api/v1/saude")).andExpect(status().isOk());
     }
 
@@ -153,6 +162,50 @@ class BancoIntegracaoTeste {
             () -> consultas.update("INSERT INTO favoritos(usuario_id, publicacao_id) VALUES (?, ?)", usuario, UUID.randomUUID()));
     }
 
+    @Test void favoritoDeUniversoAceitaSomenteUniversosConhecidos() {
+        UUID usuario = cadastrarUsuario("uid-universo", "universo@exemplo.test");
+        consultas.update("INSERT INTO favoritos_universos(usuario_id, universo_id) VALUES (?, ?)", usuario, "discover");
+        assertEquals(1, consultas.queryForObject(
+            "SELECT COUNT(*) FROM favoritos_universos WHERE usuario_id = ? AND universo_id = 'discover'",
+            Integer.class, usuario));
+        assertThrows(DataIntegrityViolationException.class,
+            () -> consultas.update(
+                "INSERT INTO favoritos_universos(usuario_id, universo_id) VALUES (?, ?)",
+                usuario, "universo-desconecido"));
+    }
+
+    @Test void exclusaoDoUsuarioRemoveFavoritosDeUniversos() {
+        UUID usuario = cadastrarUsuario("uid-cascata-universo", "cascata-universo@exemplo.test");
+        consultas.update("INSERT INTO favoritos_universos(usuario_id, universo_id) VALUES (?, ?)", usuario, "radio");
+        consultas.update("DELETE FROM usuarios WHERE id = ?", usuario);
+        assertEquals(0, consultas.queryForObject(
+            "SELECT COUNT(*) FROM favoritos_universos", Integer.class));
+    }
+
+    @Test void contaSuspensaNaoPermaneceAtiva() {
+        UUID usuario = cadastrarUsuario("uid-suspenso", "suspenso@exemplo.test");
+        consultas.update("UPDATE usuarios SET status = 'SUSPENSO' WHERE id = ?", usuario);
+        assertEquals("SUSPENSO", consultas.queryForObject(
+            "SELECT status FROM usuarios WHERE id = ?", String.class, usuario));
+        assertThrows(ContaNaoAtivaExcecao.class,
+            () -> autorizacao.exigirUsuarioAtivo("uid-suspenso"));
+        assertEquals(0, consultas.queryForObject(
+            "SELECT COUNT(*) FROM favoritos_universos WHERE usuario_id = ?", Integer.class, usuario));
+    }
+
+    @Test void auditoriaNaoPermiteTokenOuSenhaEmDetalhe() {
+        UUID usuario = cadastrarUsuario("uid-auditoria", "auditoria@exemplo.test");
+        consultas.update("""
+            INSERT INTO auditoria_seguranca
+                (uid_firebase, usuario_id, acao, recurso, resultado, detalhe)
+            VALUES (?, ?, 'ALTERAR_FAVORITO', '/api/v1/favoritos/discover',
+                'SUCESSO', 'CRIADO')
+            """, "uid-auditoria", usuario);
+        assertEquals(1, consultas.queryForObject(
+            "SELECT COUNT(*) FROM auditoria_seguranca WHERE uid_firebase = 'uid-auditoria'",
+            Integer.class));
+    }
+
     @Test void exclusaoDePublicacaoRemoveFavoritosOrfaos() {
         UUID usuario = cadastrarUsuario("uid-limpeza", "limpeza@exemplo.test");
         UUID publicacao = criarPublicacao(usuario, "limpeza");
@@ -164,7 +217,7 @@ class BancoIntegracaoTeste {
     @Test void papelSemConcessaoNaoTemPermissaoSobreDados() {
         // CREATE ROLE sem LOGIN apenas no banco temporário e dentro da transação do teste.
         consultas.execute("CREATE ROLE kiwi_teste_sem_concessao NOLOGIN");
-        for (String tabela : new String[]{"usuarios", "publicacoes", "favoritos"}) {
+        for (String tabela : new String[]{"usuarios", "publicacoes", "favoritos", "favoritos_universos", "auditoria_seguranca"}) {
             for (String permissao : new String[]{"SELECT", "INSERT", "UPDATE", "DELETE"}) {
                 Boolean concedida = consultas.queryForObject(
                     "SELECT has_table_privilege('kiwi_teste_sem_concessao', ?, ?)", Boolean.class, tabela, permissao);

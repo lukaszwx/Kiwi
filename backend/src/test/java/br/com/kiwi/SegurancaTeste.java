@@ -35,7 +35,7 @@ class SegurancaTeste {
     @ParameterizedTest
     @ValueSource(strings = {
         "/api/v1/admin/metricas", "/api/v1/admin/auditoria", "/api/v1/usuarios/me",
-        "/api/v1/publicacoes", "/api/v1/colecoes", "/api/v1/favoritos",
+        "/api/v1/publicacoes", "/api/v1/colecoes",
         "/api/v1/arquivos", "/api/v1/radio/playlists",
         "/actuator/env", "/actuator/health", "/swagger-ui/index.html", "/rota-inexistente"
     })
@@ -69,6 +69,11 @@ class SegurancaTeste {
                 .header("X-User-Role", "ADMIN")
                 .header("X-User-Id", "usuario-forjado"))
             .andExpect(status().isForbidden());
+    }
+
+    @Test void favoritosExigemTokenMesmoParaConsulta() throws Exception {
+        cliente.perform(get("/api/v1/favoritos"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test void identidadeDeTesteNaoContornaBloqueioDasRotasPrivadas() throws Exception {
