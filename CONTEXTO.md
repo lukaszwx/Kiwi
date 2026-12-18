@@ -45,7 +45,8 @@ Em 18/12/2026 foi concluida a etapa de favoritos autenticados:
 
 - Perfil producao exige verificacao de certificado e host do PostgreSQL, verificacao de revogacao Firebase e migracoes executadas separadamente da API. A tarefa `--migrar` reaproveita Flyway com credenciais especificas e nao abre HTTP.
 - Verificacao de privilegios e de migracoes no inicio da API, script de concessoes minimas e rota de prontidao PostgreSQL adicionados. Configuracao completa em [implantacao](docs/implantacao.md).
-- A API ainda nao foi conectada ao frontend; conta Railway/Neon, secrets dedicados e validacao real sao pendencias externas.
+- O CI da preparacao aprovou 92 testes Java sem falhas, TypeScript, Next.js, Playwright local/remoto e Docker. [Resultados](https://github.com/lukaszwx/Kiwi/actions/runs/50368108524).
+- A API ainda nao foi conectada ao frontend; provisionamento Railway/Neon, secrets dedicados e validacao real sao pendencias externas.
 
 ## Pendencias conhecidas
 

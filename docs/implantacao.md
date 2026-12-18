@@ -40,3 +40,8 @@ A credencial Firebase deve pertencer a uma conta de serviço dedicada com soment
 ## Estado
 
 Configuração e código preparados, sem provisionamento externo confirmado. A implantação e as validações reais permanecem pendentes até conectar as contas de infraestrutura e criar os secrets no ambiente correto.
+
+
+## Validação de preparação (18/12/2026)
+
+GitHub Actions: [execução 50368108524](https://github.com/lukaszwx/Kiwi/actions/runs/50368108524). Código de implantação aprovado com 92 testes Java, zero falhas, zero erros; build Docker e Next.js aprovados; TypeScript e Playwright (modos local e remoto) aprovados. Os testes do PostgreSQL temporário verificaram a execução separada de migrações, prontidão e as concessões da role restrita; não constituem validação dos serviços hospedados. Não ativar NEXT_PUBLIC_API_URL antes do smoke test de staging.
