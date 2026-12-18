@@ -32,9 +32,11 @@ Não use credenciais locais em produção. Para Neon, configure a URL JDBC com T
 
 ```sh
 cd backend
-mvn test
+mvn verify
 mvn spring-boot:run
 ```
+
+A suíte usa um PostgreSQL 17 temporário, sem Docker ou credenciais de produção. Execute os testes com o JDK 21 completo e um usuário sem privilégios de administrador do sistema.
 
 A rota `GET /api/v1/saude` verifica se a API está respondendo. A conexão a uma instância PostgreSQL é necessária para iniciar a aplicação completa.
 
@@ -43,6 +45,7 @@ A rota `GET /api/v1/saude` verifica se a API está respondendo. A conexão a uma
 - [Requisitos](docs/requisitos.md)
 - [Arquitetura e contratos](docs/arquitetura.md)
 - [Segurança](docs/seguranca.md)
+- [Testes do backend](docs/testes-backend.md)
 - [Design system](docs/design-system.md)
 - [Kanban e versões](docs/kanban.md)
 

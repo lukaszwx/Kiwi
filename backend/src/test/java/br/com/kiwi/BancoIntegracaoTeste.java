@@ -1,0 +1,175 @@
+package br.com.kiwi;
+
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.IOException;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Inicializa um PostgreSQL real e temporário, executa as migrações Flyway e
+ * verifica as restrições diretamente no banco. Nenhuma credencial de produção
+ * é usada. Cada teste altera dados somente em uma transação revertida no final.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@Transactional
+class BancoIntegracaoTeste {
+    private static final EmbeddedPostgres BANCO = iniciarBanco();
+
+    @Autowired JdbcTemplate consultas;
+    @Autowired MockMvc cliente;
+
+    private static EmbeddedPostgres iniciarBanco() {
+        try {
+            // JDBC conecta por TCP local. Não dependemos de sockets Unix,
+            // que podem ser proibidos no ambiente de testes.
+            return EmbeddedPostgres.builder()
+                .setPort(0)
+                .setServerConfig("listen_addresses", "127.0.0.1")
+                .setServerConfig("unix_socket_directories", "")
+                .start();
+        } catch (IOException erro) {
+            throw new IllegalStateException("Falha ao iniciar PostgreSQL de teste", erro);
+        }
+    }
+
+    @DynamicPropertySource
+    static void configurarBanco(DynamicPropertyRegistry propriedades) {
+        propriedades.add("spring.datasource.url", () -> BANCO.getJdbcUrl("postgres", "postgres"));
+        propriedades.add("spring.datasource.username", () -> "postgres");
+        propriedades.add("spring.datasource.password", () -> "");
+    }
+
+    @AfterAll
+    static void encerrarBanco() throws IOException {
+        BANCO.close();
+    }
+
+    private UUID cadastrarUsuario(String uid, String email) {
+        return consultas.queryForObject("""
+            INSERT INTO usuarios (firebase_uid, nome, email) VALUES (?, 'Pessoa de teste', ?)
+            RETURNING id
+            """, UUID.class, uid, email);
+    }
+
+    private UUID criarPublicacao(UUID autor, String slug) {
+        return consultas.queryForObject("""
+            INSERT INTO publicacoes (autor_id, titulo, slug)
+            VALUES (?, 'Publicação de teste', ?) RETURNING id
+            """, UUID.class, autor, slug);
+    }
+
+    @Test void aplicacaoIniciaComPostgres17EFlywayExecutaMigracao() throws Exception {
+        Integer versao = Integer.valueOf(consultas.queryForObject("SHOW server_version_num", String.class));
+        assertTrue(versao >= 170000 && versao < 180000, "O teste deve usar PostgreSQL 17");
+        Integer migracoes = consultas.queryForObject(
+            "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '1' AND success", Integer.class);
+        assertEquals(1, migracoes);
+        cliente.perform(get("/api/v1/saude")).andExpect(status().isOk());
+    }
+
+    @Test void usuarioRecebeIdentificadorEPermissoesPadraoSemSerAdmin() {
+        UUID id = cadastrarUsuario("uid-padrao", "padrao@exemplo.test");
+        assertNotNull(id);
+        assertEquals("USUARIO", consultas.queryForObject("SELECT papel FROM usuarios WHERE id = ?", String.class, id));
+        assertEquals("ATIVO", consultas.queryForObject("SELECT status FROM usuarios WHERE id = ?", String.class, id));
+    }
+
+    @Test void rejeitaUidFirebaseDuplicado() {
+        cadastrarUsuario("uid-repetido", "primeiro@exemplo.test");
+        assertThrows(DataIntegrityViolationException.class,
+            () -> cadastrarUsuario("uid-repetido", "segundo@exemplo.test"));
+    }
+
+    @Test void rejeitaEmailDuplicado() {
+        cadastrarUsuario("uid-1", "mesmo@exemplo.test");
+        assertThrows(DataIntegrityViolationException.class,
+            () -> cadastrarUsuario("uid-2", "mesmo@exemplo.test"));
+    }
+
+    @Test void rejeitaPapelDeUsuarioInvalido() {
+        UUID id = cadastrarUsuario("uid-papel", "papel@exemplo.test");
+        assertThrows(DataIntegrityViolationException.class,
+            () -> consultas.update("UPDATE usuarios SET papel = ? WHERE id = ?", "SUPERADMIN", id));
+    }
+
+    @Test void rejeitaStatusDeUsuarioInvalido() {
+        UUID id = cadastrarUsuario("uid-status", "status@exemplo.test");
+        assertThrows(DataIntegrityViolationException.class,
+            () -> consultas.update("UPDATE usuarios SET status = ? WHERE id = ?", "INVALIDO", id));
+    }
+
+    @Test void publicacaoExigeAutorExistente() {
+        assertThrows(DataIntegrityViolationException.class,
+            () -> criarPublicacao(UUID.randomUUID(), "autor-inexistente"));
+    }
+
+    @Test void publicacaoNasceComoRascunho() {
+        UUID id = criarPublicacao(cadastrarUsuario("uid-rascunho", "rascunho@exemplo.test"), "rascunho");
+        assertEquals("RASCUNHO", consultas.queryForObject("SELECT status FROM publicacoes WHERE id = ?", String.class, id));
+    }
+
+    @Test void rejeitaSlugDuplicado() {
+        UUID autor = cadastrarUsuario("uid-slug", "slug@exemplo.test");
+        criarPublicacao(autor, "slug-repetido");
+        assertThrows(DataIntegrityViolationException.class,
+            () -> criarPublicacao(autor, "slug-repetido"));
+    }
+
+    @Test void rejeitaStatusDePublicacaoInvalido() {
+        UUID id = criarPublicacao(cadastrarUsuario("uid-post", "post@exemplo.test"), "post");
+        assertThrows(DataIntegrityViolationException.class,
+            () -> consultas.update("UPDATE publicacoes SET status = ? WHERE id = ?", "INVALIDO", id));
+    }
+
+    @Test void favoritoDuplicadoERejeitadoPeloBanco() {
+        UUID usuario = cadastrarUsuario("uid-favorito", "favorito@exemplo.test");
+        UUID publicacao = criarPublicacao(usuario, "favorito");
+        consultas.update("INSERT INTO favoritos(usuario_id, publicacao_id) VALUES (?, ?)", usuario, publicacao);
+        assertThrows(DataIntegrityViolationException.class,
+            () -> consultas.update("INSERT INTO favoritos(usuario_id, publicacao_id) VALUES (?, ?)", usuario, publicacao));
+    }
+
+    @Test void favoritoExigePublicacaoExistente() {
+        UUID usuario = cadastrarUsuario("uid-inexistente", "inexistente@exemplo.test");
+        assertThrows(DataIntegrityViolationException.class,
+            () -> consultas.update("INSERT INTO favoritos(usuario_id, publicacao_id) VALUES (?, ?)", usuario, UUID.randomUUID()));
+    }
+
+    @Test void exclusaoDePublicacaoRemoveFavoritosOrfaos() {
+        UUID usuario = cadastrarUsuario("uid-limpeza", "limpeza@exemplo.test");
+        UUID publicacao = criarPublicacao(usuario, "limpeza");
+        consultas.update("INSERT INTO favoritos(usuario_id, publicacao_id) VALUES (?, ?)", usuario, publicacao);
+        consultas.update("DELETE FROM publicacoes WHERE id = ?", publicacao);
+        assertEquals(0, consultas.queryForObject("SELECT COUNT(*) FROM favoritos WHERE publicacao_id = ?", Integer.class, publicacao));
+    }
+
+    @Test void papelSemConcessaoNaoTemPermissaoSobreDados() {
+        // CREATE ROLE sem LOGIN apenas no banco temporário e dentro da transação do teste.
+        consultas.execute("CREATE ROLE kiwi_teste_sem_concessao NOLOGIN");
+        for (String tabela : new String[]{"usuarios", "publicacoes", "favoritos"}) {
+            for (String permissao : new String[]{"SELECT", "INSERT", "UPDATE", "DELETE"}) {
+                Boolean concedida = consultas.queryForObject(
+                    "SELECT has_table_privilege('kiwi_teste_sem_concessao', ?, ?)", Boolean.class, tabela, permissao);
+                assertFalse(Boolean.TRUE.equals(concedida), tabela + ": " + permissao);
+            }
+        }
+    }
+}
