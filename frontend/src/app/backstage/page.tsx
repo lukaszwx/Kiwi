@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Eye, EyeOff, LoaderCircle, LogOut, Mail } from "lucide-react";
+import { ArrowLeft, Check, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { createUserWithEmailAndPassword, GoogleAuthProvider, onIdTokenChanged, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile, type User } from "firebase/auth";
 import { Marca } from "../../componentes/Marca";
+import { PainelBackstage, type PerfilBackstage } from "../../componentes/PainelBackstage";
 import { firebaseConfigurado, mensagemDeErro, obterAutenticacao } from "../../servicos/firebase";
 
 type Modo = "entrar" | "cadastro" | "recuperar";
-type Perfil = Pick<User, "displayName" | "email" | "emailVerified" | "uid">;
+
 
 export default function Backstage() {
   const [modo, setModo] = useState<Modo>("entrar");
@@ -17,7 +18,7 @@ export default function Backstage() {
   const [nome, setNome] = useState("");
   const [aceitou, setAceitou] = useState(false);
   const [ocupado, setOcupado] = useState(false);
-  const [perfil, setPerfil] = useState<Perfil | null>(null);
+  const [perfil, setPerfil] = useState<PerfilBackstage | null>(null);
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
   const [inicializado, setInicializado] = useState(!firebaseConfigurado);
@@ -29,7 +30,7 @@ export default function Backstage() {
   const nomeInvalido = modo === "cadastro" && !!nome && !nome.trim();
 
   function atualizarPerfil(usuario: User | null) {
-    setPerfil(usuario ? {uid: usuario.uid, displayName: usuario.displayName, email: usuario.email, emailVerified: usuario.emailVerified} : null);
+    setPerfil(usuario ? {uid: usuario.uid, displayName: usuario.displayName, email: usuario.email, emailVerified: usuario.emailVerified, provedores: usuario.providerData.map(provedor => provedor.providerId)} : null);
   }
 
   useEffect(() => {
@@ -58,6 +59,12 @@ export default function Backstage() {
       window.removeEventListener("offline", atualizarConexao);
     };
   }, []);
+
+  useEffect(() => {
+    if (sucesso !== "Você entrou na Kiwi.") return;
+    const temporizador = window.setTimeout(() => setSucesso(atual => atual === "Você entrou na Kiwi." ? "" : atual), 2500);
+    return () => window.clearTimeout(temporizador);
+  }, [sucesso]);
 
   function alterarModo(novo: Modo) {
     if (trava.current) return;
@@ -156,29 +163,42 @@ export default function Backstage() {
     }, true);
   }
 
+  async function salvarNome(novoNome: string) {
+    const nomeLimpo = novoNome.trim();
+    if (!nomeLimpo || nomeLimpo.length > 80 || !perfil || nomeLimpo === perfil.displayName) return;
+    await executar(async () => {
+      const usuario = obterAutenticacao().currentUser;
+      if (!usuario || usuario.uid !== perfil.uid) throw new Error("Sessão alterada");
+      await updateProfile(usuario, {displayName: nomeLimpo});
+      atualizarPerfil(usuario);
+      setSucesso("Perfil atualizado.");
+    });
+  }
+
+  async function recuperarSenhaDaConta() {
+    if (!perfil || !perfil.provedores.includes("password")) return;
+    await executar(async () => {
+      const autenticacao = obterAutenticacao();
+      const usuario = autenticacao.currentUser;
+      if (!usuario?.email || usuario.uid !== perfil.uid) throw new Error("Sessão alterada");
+      await sendPasswordResetEmail(autenticacao, usuario.email);
+      setSucesso("Enviamos as instruções de redefinição ao seu e-mail.");
+    });
+  }
+
   const feedback = <>
     {erro && <p role="alert" className="aviso erro">{erro}</p>}
     {sucesso && <p role="status" className="aviso sucesso-auth"><Check size={19} aria-hidden="true"/>{sucesso}</p>}
   </>;
 
+  if (perfil) return <PainelBackstage key={perfil.uid} perfil={perfil} ocupado={ocupado} online={online}
+    feedback={feedback} aoSalvarNome={salvarNome} aoReenviar={reenviarConfirmacao}
+    aoConferir={conferirConfirmacao} aoRecuperarSenha={recuperarSenhaDaConta} aoSair={sair}/>;
+
   return <main className="backstage">
     <aside className="backstage-arte"><Marca/><img src="/artes/backstage.webp" width="1122" height="1402" alt="Personagem abrindo uma porta para um estúdio criativo"/></aside>
     <section className="backstage-form">
       <Link href="/" className="voltar"><ArrowLeft size={18}/> Início</Link>
-      {perfil ? <div className="formulario-conteudo" aria-busy={ocupado}>
-        <h1>Bem-vindo à Kiwi.</h1>
-        <p>{perfil.displayName || perfil.email}</p>
-        {perfil.displayName && <p className="texto-legal">{perfil.email}</p>}
-        {!perfil.emailVerified ? <>
-          <p className="aviso"><Mail size={20}/>{" "}Confirme seu e-mail para concluir a identificação da sua conta.</p>
-          <button type="button" className="botao" disabled={ocupado || !online} onClick={conferirConfirmacao}>Já confirmei meu e-mail</button>
-          <button type="button" className="link-botao" disabled={ocupado || !online} onClick={reenviarConfirmacao}>Reenviar confirmação</button>
-        </> : <p className="aviso sucesso-auth"><Check size={19}/> E-mail confirmado.</p>}
-        {feedback}
-        <p className="texto-legal">Identidade Firebase conectada. As funções privadas da plataforma ainda não estão liberadas pelo backend.</p>
-        <Link href="/" className="botao">Explorar Kiwi</Link>
-        <button type="button" className="botao secundario-auth" disabled={ocupado} onClick={sair}><LogOut size={18}/> Sair</button>
-      </div> : <>
         {modo !== "recuperar" && <div className="abas-autenticacao"><span className={modo === "cadastro" ? "seletor cadastro" : "seletor"}/><button type="button" disabled={ocupado} aria-pressed={modo === "entrar"} onClick={() => alterarModo("entrar")}>Entrar</button><button type="button" disabled={ocupado} aria-pressed={modo === "cadastro"} onClick={() => alterarModo("cadastro")}>Criar conta</button></div>}
         {modo === "recuperar" && <button type="button" disabled={ocupado} className="voltar" onClick={() => alterarModo("entrar")}><ArrowLeft size={18}/> Voltar ao login</button>}
         <form className="formulario-conteudo" key={modo} onSubmit={enviar} aria-busy={ocupado} noValidate>
@@ -195,7 +215,6 @@ export default function Backstage() {
           {feedback}
           {modo !== "recuperar" && <><div className="separador-auth"><span>ou</span></div><button type="button" className="botao secundario-auth" disabled={ocupado || !disponivel || !inicializado || !online || (modo === "cadastro" && !aceitou)} onClick={entrarComGoogle}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.4a4.6 4.6 0 0 1-2 3.1v2.6h3.3c1.9-1.7 2.9-4.4 2.9-7.6zM12 22c2.7 0 5-.9 6.7-2.4l-3.3-2.6a6 6 0 0 1-9-3.3H3v2.7A10 10 0 0 0 12 22zM6.4 13.7a6 6 0 0 1 0-3.4V7.6H3a10 10 0 0 0 0 8.8l3.4-2.7zM12 6a5.4 5.4 0 0 1 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-9 5.6l3.4 2.7A6 6 0 0 1 12 6z"/></svg> Continuar com Google</button>{modo === "entrar" && <p className="texto-legal">Se for seu primeiro acesso com Google, leia os <Link href="/termos" target="_blank">termos</Link> e a <Link href="/privacidade" target="_blank">privacidade</Link> antes de continuar.</p>}</>}
         </form>
-      </>}
     </section>
   </main>;
 }

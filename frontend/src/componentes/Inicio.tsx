@@ -5,14 +5,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowUpRight, Menu, X, Search, Check, Copy, Download, CirclePlay } from "lucide-react";
 import Link from "next/link";
 import { Marca } from "./Marca";
-import { IconeKiwi, type TipoIcone } from "./IconeKiwi";
-
-const universos: {id: string; nome: string; descricao: string; imagem: string; tipo: TipoIcone; cor: string}[] = [
-  {id:"discover",nome:"Discover",descricao:"Arte, cidade e cultura independente.",imagem:"discover",tipo:"discover",cor:"papel"},
-  {id:"radio",nome:"Radio",descricao:"Do boombap ao soul. Novas frequências.",imagem:"radio",tipo:"radio",cor:"verde"},
-  {id:"tools",nome:"Tools",descricao:"Ferramentas para fazer ideias saírem do papel.",imagem:"tools",tipo:"tools",cor:"escuro"},
-  {id:"collections",nome:"Collections",descricao:"Uma coleção de arte para levar com você.",imagem:"collections",tipo:"collections",cor:"papel"}
-];
+import { IconeKiwi } from "./IconeKiwi";
+import { universos } from "../dados/universos";
+import { BotaoSalvar } from "./BotaoSalvar";
 
 export default function Inicio() {
   const raiz = useRef<HTMLElement>(null);
@@ -54,7 +49,7 @@ export default function Inicio() {
       <nav aria-label="Navegação principal" className="nav-desktop">{universos.map(u=><a key={u.id} href={`#${u.id}`}>{u.nome}</a>)}</nav>
       <div className="acoes-cabecalho">
         <button className="botao-icone" aria-label="Buscar" aria-expanded={buscaAberta} onClick={()=>{setBuscaAberta(!buscaAberta);setMenu(false);}}><Search size={22}/></button>
-        <Link className="entrar" href="/backstage"><IconeKiwi tipo="perfil"/> <span>Entrar</span></Link>
+        <Link className="entrar" href="/backstage" aria-label="Backstage"><IconeKiwi tipo="perfil"/> <span>Backstage</span></Link>
         <button className="botao-icone menu-mobile" aria-label={menu?"Fechar menu":"Abrir menu"} aria-expanded={menu} onClick={()=>{setMenu(!menu);setBuscaAberta(false);}}>{menu?<X/>:<Menu/>}</button>
       </div>
       {menu&&<nav className="menu-aberto" aria-label="Menu">{universos.map(u=><a key={u.id} href={`#${u.id}`} onClick={()=>setMenu(false)}><IconeKiwi tipo={u.tipo}/>{u.nome}</a>)}<a href="#sobre" onClick={()=>setMenu(false)}>Sobre</a></nav>}
@@ -76,10 +71,10 @@ export default function Inicio() {
 
     {universos.map((u,i)=><section key={u.id} id={u.id} className={`secao-universo ${u.cor} ${i%2?"invertida":""}`}>
       <div className="texto-secao"><IconeKiwi tipo={u.tipo}/><h2>{u.nome}<span className="ponto">.</span></h2><p>{u.descricao}</p>
-        {u.id==="collections"?<a className="botao" href="/artes/collections.webp" download="kiwi-cut-and-paste.webp">Baixar arte <Download size={18}/></a>:
+        <div className="universo-acoes">{u.id==="collections"?<a className="botao" href="/artes/collections.webp" download="kiwi-cut-and-paste.webp">Baixar arte <Download size={18}/></a>:
          u.id==="tools"?<Link className="botao" href="/tools">Abrir ferramentas <ArrowUpRight size={18}/></Link>:
          u.id==="radio"?<Link className="botao" href="/radio">Explorar curadoria <CirclePlay size={18}/></Link>:
-         <Link className="botao" href="/discover">Conhecer Discover <ArrowUpRight size={18}/></Link>}
+         <Link className="botao" href="/discover">Conhecer Discover <ArrowUpRight size={18}/></Link>}<BotaoSalvar universo={u}/></div>
       </div>
       <div className="quadro-arte"><img className="arte-secao" src={`/artes/${u.imagem}.webp`} alt={u.descricao} width="1672" height="941" loading="lazy"/></div>
     </section>)}

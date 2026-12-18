@@ -14,7 +14,10 @@
 - [x] Backstage visual e integração do SDK de identidade Firebase (teste com respostas simuladas)
 - [x] Habilitar provedores no console e testar login real controlado por e-mail/senha
 - [x] Verificação criptográfica de ID tokens no Java; testes locais e com token Firebase real
-- [ ] Testar Google, confirmação e recuperação de e-mail em navegador real
+- [x] Testar Google, confirmação e recuperação de e-mail em navegador real (confirmados pelo responsável)
+- [x] Backstage autenticado com edição de nome, configurações de conta, navegação responsiva e salvos locais
+- [ ] Corrigir política de senha mínima no Firebase (API retornou mínimo 6; esperado 12)
+- [ ] Favoritos por usuário sincronizados pelo Java/PostgreSQL
 - [ ] Revogação de tokens, autorização por recurso, proteção contra abuso e implantação do backend
 - [x] Três ferramentas de cor locais
 - [x] API de saúde e migração inicial

@@ -20,7 +20,7 @@ Spring Security permite GET /api/v1/saude publicamente e GET /api/v1/identidade 
 
 ## Configuração do Firebase Authentication (prévia)
 - E-mail/senha e Google habilitados conforme confirmação do responsável. O domínio da Vercel foi conferido no retorno público da configuração Firebase. Autorizar apenas domínios usados nos testes.
-- Ativar proteção contra enumeração de e-mail e definir política de senha obrigatória com comprimento mínimo de 12 caracteres (o frontend sozinho não garante a política).
+- Ativar proteção contra enumeração de e-mail e definir política de senha obrigatória com comprimento mínimo de 12 caracteres (o frontend sozinho não garante a política). Em consulta à API de política de senha, o modo retornou ENFORCE, porém o mínimo permaneceu 6. Um cadastro temporário com 8 caracteres foi aceito e a conta excluída. A configuração precisa ser corrigida e retestada antes de abrir cadastros ao público.
 - Não habilitar Firestore ou Storage até preparar suas regras. Não publicar chaves de conta de serviço.
 - Validar cadastro, confirmação de e-mail, redefinição de senha, acesso com Google e saída com contas de teste antes do lançamento.
-- A sessão de identidade permanece na aba. Não usar dados do perfil como prova de autorização.
+- A sessão de identidade permanece na aba. Não usar dados do perfil como prova de autorização. Os salvos locais contêm apenas IDs de universos públicos, compartilhados no navegador, sem UID, tokens, dados privados ou acesso ao banco.
