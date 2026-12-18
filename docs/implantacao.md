@@ -39,7 +39,17 @@ A credencial Firebase deve pertencer a uma conta de serviço dedicada com soment
 
 ## Estado
 
-Configuração e código preparados, sem provisionamento externo confirmado. A implantação e as validações reais permanecem pendentes até conectar as contas de infraestrutura e criar os secrets no ambiente correto.
+Em 18/12/2026, a API Java foi implantada no Railway, no ambiente staging, e a prévia pública passou a usar seus favoritos autenticados. O domínio oficial do frontend permanece https://kiwi-seven-mu.vercel.app. O endereço HTTPS técnico da API é https://kiwi-api-staging.up.railway.app; somente a API, não a tarefa de migração, possui domínio. A configuração de produção da Vercel contém apenas a URL pública da API, sem credenciais administrativas.
+
+- Railway: projeto Kiwi, serviços kiwi-api e kiwi-migracoes. API e migração fixadas no commit `e97af9d44cea1777ab870362b47f5a158ee67b9b` da branch de implantação.
+- Neon: PostgreSQL 17 dedicado; branch staging e role kiwi_runtime sem privilégios administrativos. As migrações V1–V3 foram confirmadas e as concessões restritas verificadas por consultas ao catálogo.
+- Firebase: conta de serviço kiwi-backend dedicada; proprietário confirmou o papel Firebase Authentication Viewer. JSON fornecido no Railway, não no GitHub ou na Vercel.
+- Smoke test hospedado: os quatro verificadores do Railway passaram (3e729820-fbbd-4015-96d2-c8b85c80d854, 4ed0f2a9-97aa-4f4b-992f-59f7a4076985, 77297feb-4e3b-408c-8df7-57026f5d3dbd, 98c8d477-a617-4961-90f7-ac88ae42b31d). Saúde/prontidão, 401 sem token e com token inválido, CORS, identidade real, isolamento por UID, PUT idempotente, DELETE, 403 administrativo, rejeição de token de conta temporária excluída e limite de 60 consultas por conta com 429 foram comprovados. Teste específico de desativação de conta sem exclusão ainda pendente.
+- Restauração: Neon criou a branch isolada teste-restauracao a partir do LSN `0/1B71E00`. Consultas confirmaram as três migrações, 70 registros de auditoria e zero favoritos, tal como no ponto de recuperação. A janela de histórico configurada é de seis horas; a branch foi mantida para inspeção e deve ser removida posteriormente mediante autorização.
+- Vercel: redeploy de produção `dpl_7uYPPbpShTKkr4ECuWygp6kcarUP`, commit frontend `46da9b8ccd265f27774404048fc1c8fe29cfda5e`, status READY. Domínio original confirmou o novo deployment; Home e Backstage retornaram HTTP 200 e o bundle servido contém a URL da API e o endpoint de favoritos. Logs de erro/fatal consultados não retornaram registros. Deployment anterior `dpl_8VZsQQyN4VjSgf2igGevgAtikMrz` é candidato a rollback.
+- Custos: Railway em trial, sem plano pago contratado; Neon Free. O backend pode adormecer por inatividade, portanto não há garantia de disponibilidade contínua ou latência de primeira chamada. A janela de recuperação gratuita também é limitada.
+
+A experiência completa de login e favoritos no navegador do proprietário deve ser validada no domínio oficial. O ambiente ainda é uma prévia: não abrir módulos administrativos ou realizar lançamento público sem revisar políticas, observabilidade e permissões por recurso. O código de infraestrutura permanece na branch de implantação até integrar ao main de forma revisada.
 
 
 ## Validação de preparação (18/12/2026)
