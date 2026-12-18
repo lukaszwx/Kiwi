@@ -1,0 +1,2 @@
+import { PaginaInterna } from "../../componentes/PaginaInterna";
+export default function Termos() { return <PaginaInterna titulo="Termos de uso"><p>Prévia v0.1 para avaliação da interface e das ferramentas iniciais. Não há vendas nem criação real de contas nesta versão.</p><p>Os termos definitivos, incluindo condições de uso dos materiais, deverão ser revisados antes do lançamento público.</p></PaginaInterna>; }

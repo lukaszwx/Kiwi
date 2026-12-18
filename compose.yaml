@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: kiwi
+      POSTGRES_USER: kiwi
+      POSTGRES_PASSWORD: ${BANCO_SENHA:?Defina BANCO_SENHA no ambiente local}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dados_kiwi:/var/lib/postgresql/data
+volumes:
+  dados_kiwi:

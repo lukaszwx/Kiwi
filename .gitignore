@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+target/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+.DS_Store
+*.class
+
+*.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/

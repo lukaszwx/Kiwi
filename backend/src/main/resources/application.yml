@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: kiwi-backend
+  datasource:
+    url: ${BANCO_URL}
+    username: ${BANCO_USUARIO}
+    password: ${BANCO_SENHA}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false

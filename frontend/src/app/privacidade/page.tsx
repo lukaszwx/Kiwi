@@ -1,0 +1,2 @@
+import { PaginaInterna } from "../../componentes/PaginaInterna";
+export default function Privacidade() { return <PaginaInterna titulo="Privacidade"><p>Esta é uma prévia de desenvolvimento. Nesta versão, os campos de autenticação não enviam dados, as ferramentas de cor funcionam localmente e não há analytics integrados pela aplicação.</p><p>O provedor de hospedagem pode processar registros técnicos de acesso. Antes de abrir cadastros, será publicada uma política completa, revisada e com a identificação do responsável e canais de contato.</p></PaginaInterna>; }
