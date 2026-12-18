@@ -32,24 +32,28 @@ public class FavoritoServico {
         String nomeLimpo = nome == null || nome.trim().isEmpty()
             ? "Usuario Kiwi"
             : nome.trim().substring(0, Math.min(nome.trim().length(), 120));
-        consultas.update("""
+        int registrados = consultas.update("""
             INSERT INTO usuarios (firebase_uid, nome, email)
             VALUES (?, ?, ?)
             ON CONFLICT (firebase_uid) DO UPDATE
             SET nome = EXCLUDED.nome,
                 email = COALESCE(EXCLUDED.email, usuarios.email),
                 atualizado_em = now()
+            WHERE usuarios.status = 'ATIVO'
             """, uid, nomeLimpo, email);
+        // A condição do upsert também protege contra suspensão concorrente.
+        if (registrados == 0) throw new br.com.kiwi.seguranca.ContaNaoAtivaExcecao();
     }
 
     @Transactional(readOnly = true)
     public List<String> listar(String uid) {
-        autorizacao.exigirUsuarioAtivo(uid);
+        // Uma identidade nova começa sem favoritos; contas inativas continuam bloqueadas.
+        autorizacao.exigirUsuarioAtivoExistenteOuNovo(uid);
         return consultas.query("""
             SELECT f.universo_id
             FROM favoritos_universos f
             JOIN usuarios u ON u.id = f.usuario_id
-            WHERE u.firebase_uid = ?
+            WHERE u.firebase_uid = ? AND u.status = 'ATIVO'
             ORDER BY f.criado_em, f.universo_id
             """, (resultado, linha) -> resultado.getString("universo_id"), uid);
     }

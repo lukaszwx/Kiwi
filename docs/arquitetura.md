@@ -41,3 +41,7 @@ GET /admin/metricas; GET /admin/auditoria
 Apenas saúde é pública. A rota de identidade usa Spring Security Resource Server, RS256 e chaves públicas oficiais do Firebase, com emissor e audiência vinculados ao FIREBASE_PROJETO_ID. Nenhuma permissão de negócio é atribuída aos claims. Os favoritos exigem Bearer, consultam o status ATIVO e aplicam limite por UID. Rotas de usuários, conteúdo e administração permanecem fechadas. Revogação/desativação em tempo real pode ser ativada pelo Firebase Admin/ADC, mas ainda depende de credencial real e validação em staging. Autorizações por recurso dos módulos futuros continuam pendentes.
 Respostas de sucesso incluem sucesso/dados; erros, código, mensagem e lista de erros por campo. Não retornar rastros de exceção.
 Os módulos de mídia, radio, categorias e auditoria terão migrações e testes quando implementados. UUID não é autorização.
+
+### Isolamento dos salvos
+
+O armazenamento público do navegador contém apenas IDs de universos. Favoritos autenticados são consultados e alterados exclusivamente pela API quando configurada e ficam em memória no Backstage, sem união automática com os salvos locais. Desfazer só confirma após a operação inversa ser aceita. Sem API, o Backstage deixa explícito que os salvos são locais.

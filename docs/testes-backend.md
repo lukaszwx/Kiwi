@@ -94,3 +94,7 @@ configurados; o PostgreSQL de teste não é um teste de configuração de produ�
 A imagem Docker foi preparada para rodar a compilação e testes como usuário
 sem privilégios, mas Docker não estava disponível no ambiente para verificar o build.
 O GitHub Actions usa mvn verify para repetir as verificações nos próximos commits.
+
+## Revisão para integração no endereço original
+
+Foram adicionados testes de integração com PostgreSQL temporário e MockMvc para primeira consulta vazia, idempotência, isolamento de contas, suspensão e resposta 429 com Retry-After. O JWT simulado nesses testes verifica autorização de recursos; a assinatura e os claims continuam cobertos pelos testes próprios de identidade. Resultados a conferir nos jobs do GitHub Actions; nenhum banco de produção é utilizado.

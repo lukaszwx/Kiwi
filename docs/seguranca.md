@@ -24,7 +24,7 @@ Spring Security permite GET /api/v1/saude publicamente e exige ID token Firebase
 - Não habilitar Firestore ou Storage até preparar suas regras. Não publicar chaves de conta de serviço.
 - Validar cadastro, confirmação de e-mail, redefinição de senha, acesso com Google e saída com contas de teste antes do lançamento.
 - A sessão de identidade permanece na aba. Não usar dados do perfil como prova de autorização. Os salvos locais contêm apenas IDs de universos públicos, compartilhados no navegador, sem UID, tokens, dados privados ou acesso ao banco.
-- Os favoritos autenticados são vinculados ao UID do token Firebase e persistidos em tabela própria no PostgreSQL. O backend valida os IDs permitidos e não confia em UID, usuário ou papel enviados pelo navegador. A sincronização mantém o navegador funcional offline; quando a API está indisponível, o fallback continua sendo o armazenamento local.
+- Os favoritos autenticados são vinculados ao UID do token Firebase e persistidos em tabela própria no PostgreSQL. O backend valida os IDs permitidos e não confia em UID, usuário ou papel enviados pelo navegador. Os salvos da conta são mantidos em memória no Backstage, separados por sessão, sem cópia nem importação automática do armazenamento público. Sem API configurada, os salvos são somente locais e públicos; com API configurada, alterações e Desfazer dependem de confirmação do servidor.
 - Contas suspensas ou excluídas são negadas pelo estado `usuarios.status` antes de operar favoritos. A revogação/desativação em tempo real pode ser habilitada com `FIREBASE_ADMIN_REVOGACAO=true` e credencial gerenciada via ADC.
 - `/api/v1/favoritos` aplica limite por UID: 60 leituras e 30 alterações por minuto. O excesso retorna 429 e `Retry-After`.
 - Eventos de segurança de favoritos são gravados em `auditoria_seguranca`, sem tokens ou senhas.
@@ -38,5 +38,5 @@ Spring Security permite GET /api/v1/saude publicamente e exige ID token Firebase
 - Configurar a origem CORS de produção e executar smoke test real.
 - Executar o build Docker em ambiente com Docker.
 - Implementar MFA administrativo e autorização completa por proprietário/papel.
-- Completar auditoria administrativa, observabilidade, rate limiting distribuído e testes de abuso.
+- Completar auditoria administrativa, observabilidade, rate limiting distribuído e testes de abuso. O limite atual vale por instância, com expiração e limpeza dos contadores ociosos.
 - Implantar somente após o smoke test e a revisão dos resultados pendentes.

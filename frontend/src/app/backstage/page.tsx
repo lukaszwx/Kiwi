@@ -6,9 +6,6 @@ import { createUserWithEmailAndPassword, GoogleAuthProvider, onIdTokenChanged, s
 import { Marca } from "../../componentes/Marca";
 import { PainelBackstage, type PerfilBackstage } from "../../componentes/PainelBackstage";
 import { firebaseConfigurado, mensagemDeErro, obterAutenticacao } from "../../servicos/firebase";
-import { alterarRemoto, listarRemotos } from "../../servicos/favoritos";
-import { lerSalvosLocais, substituirSalvos } from "../../servicos/salvos";
-import type { Universo } from "../../dados/universos";
 
 type Modo = "entrar" | "cadastro" | "recuperar";
 
@@ -68,28 +65,6 @@ export default function Backstage() {
     const temporizador = window.setTimeout(() => setSucesso(atual => atual === "Você entrou na Kiwi." ? "" : atual), 2500);
     return () => window.clearTimeout(temporizador);
   }, [sucesso]);
-
-  useEffect(() => {
-    if (!perfil || !online) return;
-    let ativo = true;
-    void (async () => {
-      try {
-        const usuario = obterAutenticacao().currentUser;
-        if (!usuario || usuario.uid !== perfil.uid) return;
-        const token = await usuario.getIdToken();
-        const remotos = await listarRemotos(token);
-        if (!ativo) return;
-        const locais = lerSalvosLocais();
-        const unidos = [...new Set([...locais, ...remotos])];
-        substituirSalvos(unidos);
-        await Promise.all(locais.filter(id => !remotos.includes(id)).map(id =>
-          alterarRemoto(token, id, true)));
-      } catch {
-        // Sem API configurada ou indisponível: o armazenamento local continua funcionando.
-      }
-    })();
-    return () => { ativo = false; };
-  }, [perfil?.uid, online]);
 
   function alterarModo(novo: Modo) {
     if (trava.current) return;
@@ -211,18 +186,6 @@ export default function Backstage() {
     });
   }
 
-  async function alternarFavoritoRemoto(universo: Universo, salvou: boolean) {
-    if (!perfil) return;
-    try {
-      const usuario = obterAutenticacao().currentUser;
-      if (!usuario || usuario.uid !== perfil.uid) throw new Error("Sessão alterada");
-      const token = await usuario.getIdToken();
-      await alterarRemoto(token, universo.id, salvou);
-    } catch {
-      setErro("O item ficou salvo neste navegador, mas não foi possível sincronizá-lo agora.");
-    }
-  }
-
   const feedback = <>
     {erro && <p role="alert" className="aviso erro">{erro}</p>}
     {sucesso && <p role="status" className="aviso sucesso-auth"><Check size={19} aria-hidden="true"/>{sucesso}</p>}
@@ -230,8 +193,7 @@ export default function Backstage() {
 
   if (perfil) return <PainelBackstage key={perfil.uid} perfil={perfil} ocupado={ocupado} online={online}
     feedback={feedback} aoSalvarNome={salvarNome} aoReenviar={reenviarConfirmacao}
-    aoConferir={conferirConfirmacao} aoRecuperarSenha={recuperarSenhaDaConta} aoSair={sair}
-    aoAlternarFavorito={alternarFavoritoRemoto}/>;
+    aoConferir={conferirConfirmacao} aoRecuperarSenha={recuperarSenhaDaConta} aoSair={sair}/>;
 
   return <main className="backstage">
     <aside className="backstage-arte"><Marca/><img src="/artes/backstage.webp" width="1122" height="1402" alt="Personagem abrindo uma porta para um estúdio criativo"/></aside>

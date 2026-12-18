@@ -64,14 +64,6 @@ public class ConfiguracaoSeguranca {
                 .contentSecurityPolicy(opcoes -> opcoes.policyDirectives(
                     "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))
                 .cacheControl(Customizer.withDefaults()))
-            .headers(cabecalhos -> cabecalhos
-                .frameOptions(opcoes -> opcoes.deny())
-                .contentTypeOptions(Customizer.withDefaults())
-                .referrerPolicy(opcoes -> opcoes.policy(
-                    org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-                .contentSecurityPolicy(opcoes -> opcoes.policyDirectives(
-                    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))
-                .cacheControl(Customizer.withDefaults()))
             .oauth2ResourceServer(servidor -> servidor.jwt(jwt -> jwt
                 .decoder(decodificador)
                 .jwtAuthenticationConverter(conversor)))

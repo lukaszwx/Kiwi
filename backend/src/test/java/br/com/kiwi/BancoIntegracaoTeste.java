@@ -20,7 +20,12 @@ import java.io.IOException;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -224,5 +229,49 @@ class BancoIntegracaoTeste {
                 assertFalse(Boolean.TRUE.equals(concedida), tabela + ": " + permissao);
             }
         }
+    }
+
+    @Test void primeiroAcessoRetornaListaVaziaEIsolaFavoritosPorUid() throws Exception {
+        cliente.perform(get("/api/v1/favoritos").with(jwt().jwt(token -> token.subject("uid-conta-a"))))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.dados").isEmpty());
+
+        cliente.perform(put("/api/v1/favoritos/radio").with(jwt().jwt(token -> token.subject("uid-conta-a"))))
+            .andExpect(status().isCreated());
+        cliente.perform(put("/api/v1/favoritos/radio").with(jwt().jwt(token -> token.subject("uid-conta-a"))))
+            .andExpect(status().isOk());
+        cliente.perform(get("/api/v1/favoritos").with(jwt().jwt(token -> token.subject("uid-conta-b")))
+                .header("X-User-Id", "uid-conta-a"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.dados").isEmpty());
+        cliente.perform(delete("/api/v1/favoritos/radio").with(jwt().jwt(token -> token.subject("uid-conta-b"))))
+            .andExpect(status().isOk());
+        cliente.perform(get("/api/v1/favoritos").with(jwt().jwt(token -> token.subject("uid-conta-a"))))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.dados[0]").value("radio"));
+        cliente.perform(delete("/api/v1/favoritos/radio").with(jwt().jwt(token -> token.subject("uid-conta-a"))))
+            .andExpect(status().isOk());
+        cliente.perform(get("/api/v1/favoritos").with(jwt().jwt(token -> token.subject("uid-conta-a"))))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.dados").isEmpty());
+    }
+
+    @Test void contaSuspensaNaoPodeConsultarNemAlterarFavoritos() throws Exception {
+        UUID usuario = cadastrarUsuario("uid-favoritos-suspenso", "inativo@exemplo.test");
+        consultas.update("UPDATE usuarios SET status = 'SUSPENSO' WHERE id = ?", usuario);
+        cliente.perform(get("/api/v1/favoritos").with(jwt().jwt(token -> token.subject("uid-favoritos-suspenso"))))
+            .andExpect(status().isForbidden());
+        cliente.perform(put("/api/v1/favoritos/discover").with(jwt().jwt(token -> token.subject("uid-favoritos-suspenso"))))
+            .andExpect(status().isForbidden());
+        cliente.perform(delete("/api/v1/favoritos/discover").with(jwt().jwt(token -> token.subject("uid-favoritos-suspenso"))))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test void limiteDeFavoritosRetorna429SemBloquearOutraConta() throws Exception {
+        for (int i = 0; i < 60; i++) {
+            cliente.perform(get("/api/v1/favoritos").with(jwt().jwt(token -> token.subject("uid-limite-leitura"))))
+                .andExpect(status().isOk());
+        }
+        cliente.perform(get("/api/v1/favoritos").with(jwt().jwt(token -> token.subject("uid-limite-leitura"))))
+            .andExpect(status().isTooManyRequests())
+            .andExpect(header().string("Retry-After", "60"));
+        cliente.perform(get("/api/v1/favoritos").with(jwt().jwt(token -> token.subject("uid-limite-outro"))))
+            .andExpect(status().isOk());
     }
 }

@@ -9,7 +9,7 @@
 - API publica de saude implementada.
 - API autenticada de identidade implementada.
 - Favoritos por usuario sincronizados pelo Java/PostgreSQL.
-- Fallback local para os salvos, sem dados pessoais no localStorage.
+- Salvos publicos locais separados dos favoritos da conta, sem dados pessoais no localStorage.
 
 ## Ultima entrega concluida
 
@@ -19,7 +19,7 @@ Em 18/12/2026 foi concluida a etapa de favoritos autenticados:
 2. Criados `GET`, `PUT` e `DELETE` em `/api/v1/favoritos`.
 3. O UID veio exclusivamente do ID token Firebase autenticado.
 4. O backend aceitou somente os universos `discover`, `radio`, `tools` e `collections`.
-5. O frontend manteve os favoritos locais e sincronizou com a API quando configurada.
+5. O frontend preserva os salvos publicos locais e, quando a API esta configurada, utiliza exclusivamente os favoritos da conta no Backstage.
 6. CORS foi limitado pela configuracao `KIWI_FRONTEND_ORIGEM`.
 7. Foram atualizados README, arquitetura, seguranca, kanban e testes.
 
@@ -34,6 +34,12 @@ Em 18/12/2026 foi concluida a etapa de favoritos autenticados:
 - Favoritos possuem limite por UID e auditoria persistente.
 - Perfil `producao` valida variaveis obrigatorias, PostgreSQL TLS e origem HTTPS.
 - CI inclui build Docker do backend; Docker nao estava instalado no ambiente local desta execucao.
+
+## Revisao para manter o endereco original
+
+- Favoritos autenticados nao sao mais mesclados automaticamente aos salvos publicos do navegador. A troca de conta remonta o painel e consulta o servidor; falhas e operacoes offline nao alteram os favoritos remotos.
+- Desfazer solicita a operacao inversa ao servidor. Primeiro acesso retorna lista vazia; contas inativas continuam bloqueadas. Testes de isolamento, suspensao e limite 429 foram adicionados ao CI, juntamente com E2E simulados nos modos local e remoto.
+- A producao frontend permanece no endereco oficial `kiwi-seven-mu.vercel.app`. A API ainda nao esta implantada e nao deve ser habilitada na Vercel ate a validacao operacional.
 
 ## Pendencias conhecidas
 

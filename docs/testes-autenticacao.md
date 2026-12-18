@@ -17,7 +17,7 @@ Em atualização posterior, o responsável confirmou a configuração mínima de
 
 Na versão Backstage, mais 5 testes de navegador passaram, totalizando 12: painel autenticado e navegação, persistência e desfazer de salvos, edição de perfil e recuperação simuladas, saída no mobile sem overflow, e salvos locais pela Home. Os testes de interface simulam o provedor, sem disparar e-mails.
 
-A etapa de favoritos autenticados cobre migração PostgreSQL, restrição aos universos conhecidos, exclusão em cascata e exigência de autenticação Bearer no backend. A interface mantém o fallback local e sincroniza os favoritos ao entrar em Backstage; a API deve ser configurada por `NEXT_PUBLIC_API_URL`.
+A etapa de favoritos autenticados cobre migração PostgreSQL, restrição aos universos conhecidos, exclusão em cascata e exigência de autenticação Bearer no backend. A interface mantém os salvos públicos em modo local quando a API não está configurada. Quando `NEXT_PUBLIC_API_URL` for configurada, o Backstage consulta exclusivamente os favoritos da identidade atual, não mistura contas nem importa salvos públicos automaticamente.
 
 ## Resultado da execução em 18/12/2026
 
@@ -43,3 +43,7 @@ Pendências: configurar credencial administrativa real para revogação/desativa
 O aviso de acesso não configurado na branch `lukaszwx-continuar-desenvolvimento-kiwi` ocorria porque as seis variáveis públicas `NEXT_PUBLIC_FIREBASE_*` estavam cadastradas somente no ambiente Production da Vercel. Foram cadastradas também em Preview, com escopo específico desta branch, sem alterar Production nem gravar os valores no repositório.
 
 O Next.js incorpora essas variáveis no build: após mudar a configuração, é necessário gerar um novo deployment. Para autenticação com Google, o domínio estável da prévia também deve constar em Firebase Authentication > Configurações > Domínios autorizados. Não utilize credenciais administrativas no frontend. Os testes de autenticação antes bloqueados precisam ser repetidos no novo ambiente.
+
+## Revisão de integração no endereço oficial
+
+O CI passou a executar os testes de navegador com configuração fictícia e requisições interceptadas, tanto no modo local como no modo remoto. Foi incluído teste de troca de contas, isolamento de salvos públicos, alteração recusada e Desfazer remoto. Os resultados desta revisão devem ser conferidos nos jobs do GitHub Actions; os testes não acessam usuários ou banco reais. A Vercel de produção mantém `kiwi-seven-mu.vercel.app`; nenhum domínio adicional é necessário para esse endereço.

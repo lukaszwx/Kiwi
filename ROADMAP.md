@@ -10,7 +10,7 @@
   - acesso somente com Bearer token Firebase;
   - UID obtido do token, nunca do navegador;
   - IDs de universo validados no backend e no banco;
-  - fallback local preservado no frontend;
+  - salvos locais publicos preservados e isolados dos favoritos autenticados;
   - backend e frontend documentados.
 - Evidencias:
   - 83 testes backend aprovados;
@@ -36,7 +36,7 @@ Pendente antes da implantacao:
 - Separar role de migracao e role de runtime no PostgreSQL.
 - Configurar Neon/Railway, secrets, TLS, HTTPS e origem CORS real.
 - Fazer smoke test em staging com Neon, HTTPS, CORS, auditoria e backup.
-- Executar o build Docker em um ambiente com Docker instalado.
+- Build Docker aprovado pelo GitHub Actions em 18/12/2026; repetir na imagem final de implantacao.
 - Testar 429, Retry-After, status de conta e negacoes de propriedade.
 - Implementar administracao, MFA e auditoria administrativa completa.
 - Configurar observabilidade, restauracao testada e rollback.

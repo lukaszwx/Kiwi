@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Bookmark, Check, ChevronRight, CircleHelp, Home, LoaderCircle, LogOut, Mail, Settings2, ShieldCheck, UserRound, WifiOff, X } from "lucide-react";
 import { Marca } from "./Marca";
@@ -7,6 +7,8 @@ import { IconeKiwi } from "./IconeKiwi";
 import { BotaoSalvar } from "./BotaoSalvar";
 import { universos, type IdUniverso, type Universo } from "../dados/universos";
 import { definirSalvo, usarSalvos } from "../servicos/salvos";
+import { alterarRemoto, apiFavoritosConfigurada, listarRemotos } from "../servicos/favoritos";
+import { obterAutenticacao } from "../servicos/firebase";
 
 export type PerfilBackstage = {
   uid: string;
@@ -28,13 +30,14 @@ type Propriedades = {
   aoConferir: () => Promise<void>;
   aoRecuperarSenha: () => Promise<void>;
   aoSair: () => Promise<void>;
-  aoAlternarFavorito?: (universo: Universo, salvou: boolean) => Promise<void>;
 };
 
-function CartaoUniverso({ universo, aoAlterar, aoAlternarFavorito }: {
+function CartaoUniverso({ universo, aoAlterar, aoAlternarFavorito, salvoControlado, bloqueado }: {
   universo: Universo;
   aoAlterar?: (salvou: boolean) => void;
   aoAlternarFavorito?: (universo: Universo, salvou: boolean) => Promise<void>;
+  salvoControlado?: boolean;
+  bloqueado?: boolean;
 }) {
   return <article className="sala-card">
     <Link href={universo.destino} className="sala-card-link">
@@ -45,19 +48,83 @@ function CartaoUniverso({ universo, aoAlterar, aoAlternarFavorito }: {
         <ArrowUpRight size={20} className="sala-seta" aria-hidden="true"/>
       </div>
     </Link>
-    <BotaoSalvar universo={universo} aoAlterar={aoAlterar} aoAlternarRemoto={aoAlternarFavorito}/>
+    <BotaoSalvar universo={universo} aoAlterar={aoAlterar} aoAlternarRemoto={aoAlternarFavorito}
+      salvoControlado={salvoControlado} bloqueado={bloqueado}/>
   </article>;
 }
 
 export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNome, aoReenviar,
-  aoConferir, aoRecuperarSenha, aoSair, aoAlternarFavorito }: Propriedades) {
+  aoConferir, aoRecuperarSenha, aoSair }: Propriedades) {
   const [aba, setAba] = useState<Aba>("inicio");
   const [nome, setNome] = useState(perfil.displayName ?? "");
   const [salvando, setSalvando] = useState(false);
   const [recuperando, setRecuperando] = useState(false);
   const [alteracao, setAlteracao] = useState<{id:IdUniverso; salvou:boolean} | null>(null);
   const [erroLocal, setErroLocal] = useState("");
-  const salvos = usarSalvos();
+  const locais = usarSalvos();
+  // Favoritos da conta vivem apenas neste painel, remontado por UID.
+  // Sem API configurada, os salvos são estritamente públicos e locais.
+  const modoRemoto = apiFavoritosConfigurada;
+  const [remotos, setRemotos] = useState<IdUniverso[]>([]);
+  const [carregado, setCarregado] = useState(false);
+  const [sincronizando, setSincronizando] = useState(false);
+  const [alterando, setAlterando] = useState(false);
+  const [erroRemoto, setErroRemoto] = useState("");
+  const [tentativa, setTentativa] = useState(0);
+  const travaRemota = useRef(false);
+  const salvos = modoRemoto ? remotos : locais;
+  const bloqueadoRemoto = modoRemoto && (!online || !carregado || sincronizando || alterando || !!erroRemoto);
+
+  useEffect(() => {
+    if (!modoRemoto || !online) return;
+    let ativo = true;
+    const controlador = new AbortController();
+    // Não mostramos dados de outra conta nem importamos salvos públicos automaticamente.
+    setSincronizando(true);
+    setErroRemoto("");
+    void (async () => {
+      try {
+        const usuario = obterAutenticacao().currentUser;
+        if (!usuario || usuario.uid !== perfil.uid) throw new Error("Sessão alterada");
+        const token = await usuario.getIdToken();
+        if (!ativo || obterAutenticacao().currentUser?.uid !== perfil.uid) return;
+        const itens = await listarRemotos(token, controlador.signal);
+        if (ativo) { setRemotos(itens); setCarregado(true); }
+      } catch {
+        if (ativo) setErroRemoto("Não foi possível consultar os salvos da conta.");
+      } finally {
+        if (ativo) setSincronizando(false);
+      }
+    })();
+    return () => { ativo = false; controlador.abort(); };
+  }, [modoRemoto, online, perfil.uid, tentativa]);
+
+  async function gravarRemoto(universo: Universo, salvou: boolean): Promise<boolean> {
+    if (bloqueadoRemoto || travaRemota.current) return false;
+    travaRemota.current = true;
+    setAlterando(true);
+    setErroRemoto("");
+    try {
+      const usuario = obterAutenticacao().currentUser;
+      if (!usuario || usuario.uid !== perfil.uid) throw new Error("Sessão alterada");
+      const token = await usuario.getIdToken();
+      if (obterAutenticacao().currentUser?.uid !== perfil.uid) return false;
+      await alterarRemoto(token, universo.id, salvou);
+      if (obterAutenticacao().currentUser?.uid !== perfil.uid) return false;
+      setRemotos(atuais => salvou ? [...new Set([...atuais, universo.id])] : atuais.filter(id => id !== universo.id));
+      return true;
+    } catch {
+      setErroRemoto("Não foi possível confirmar a alteração. Atualize os salvos antes de tentar novamente.");
+      return false;
+    } finally {
+      travaRemota.current = false;
+      setAlterando(false);
+    }
+  }
+
+  async function alternarFavoritoDaConta(universo: Universo, salvou: boolean) {
+    if (await gravarRemoto(universo, salvou)) alterarFavorito(universo.id, salvou);
+  }
   const primeiroNome = perfil.displayName?.trim().split(/\s+/)[0]?.slice(0, 28);
   const nomeAtual = perfil.displayName ?? "";
   const nomeValido = nome.trim().length > 0 && nome.trim().length <= 80;
@@ -85,10 +152,13 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
     setAlteracao({id, salvou});
   }
 
-  function desfazer() {
+  async function desfazer() {
     if (!alteracao) return;
     try {
-      definirSalvo(alteracao.id, !alteracao.salvou);
+      if (modoRemoto) {
+        const universo = universos.find(item => item.id === alteracao.id);
+        if (!universo || !await gravarRemoto(universo, !alteracao.salvou)) return;
+      } else definirSalvo(alteracao.id, !alteracao.salvou);
       setAlteracao(null);
       setErroLocal("");
     } catch { setErroLocal("Não foi possível desfazer a alteração."); }
@@ -133,8 +203,10 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
         </button>
       </header>
 
-      {!online && <p className="sala-notificacao" role="status"><WifiOff size={20}/> Você está offline. Os salvos continuam disponíveis neste navegador.</p>}
+      {!online && <p className="sala-notificacao" role="status"><WifiOff size={20}/> {modoRemoto ? "Você está offline. Os salvos já carregados continuam visíveis, mas não podem ser alterados." : "Você está offline. Os salvos continuam disponíveis neste navegador."}</p>}
       {feedback}
+      {modoRemoto && sincronizando && <p className="sala-notificacao" role="status"><LoaderCircle size={18} className="girar-auth"/> Consultando salvos da conta.</p>}
+      {erroRemoto && <div className="sala-notificacao erro" role="alert">{erroRemoto} <button type="button" className="link-botao" disabled={!online || sincronizando || alterando} onClick={() => setTentativa(valor => valor + 1)}>Tentar novamente</button></div>}
       {!perfil.emailVerified && <section className="sala-confirmacao" aria-label="Confirmar e-mail">
         <Mail size={25} aria-hidden="true"/>
         <div><h3>Confirme seu e-mail.</h3><p>Verifique sua caixa de entrada para concluir sua identificação.</p></div>
@@ -153,13 +225,13 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
           </section>
           <section className="sala-explorar" aria-labelledby="sala-explorar-titulo">
             <div className="sala-secao-cabecalho"><h2 id="sala-explorar-titulo">Explore a Kiwi.</h2><Link href="/">Ver início <ArrowUpRight size={16}/></Link></div>
-            <div className="sala-grade">{universos.map(u => <CartaoUniverso key={u.id} universo={u} aoAlterar={salvou => alterarFavorito(u.id, salvou)} aoAlternarFavorito={aoAlternarFavorito}/>)}</div>
+            <div className="sala-grade">{universos.map(u => <CartaoUniverso key={u.id} universo={u} aoAlterar={salvou => alterarFavorito(u.id, salvou)} aoAlternarFavorito={alternarFavoritoDaConta} salvoControlado={modoRemoto ? salvos.includes(u.id) : undefined} bloqueado={bloqueadoRemoto}/>)}</div>
           </section>
         </>}
 
         {aba === "salvos" && <section className="sala-explorar">
-          <div className="sala-titulo-pagina"><h1>Seus salvos<span>.</span></h1><p>Itens de cultura e criação guardados neste navegador. Ainda não são sincronizados com a sua conta.</p></div>
-          {modulosSalvos.length ? <div className="sala-grade">{modulosSalvos.map(u => <CartaoUniverso key={u.id} universo={u} aoAlterar={salvou => alterarFavorito(u.id, salvou)} aoAlternarFavorito={aoAlternarFavorito}/>)}</div> :
+          <div className="sala-titulo-pagina"><h1>Seus salvos<span>.</span></h1><p>{modoRemoto ? "Itens guardados na sua conta Kiwi." : "Itens guardados apenas neste navegador. Não são sincronizados com a sua conta."}</p></div>
+          {modoRemoto && !carregado ? <p role="status">Aguardando consulta dos salvos da conta.</p> : modulosSalvos.length ? <div className="sala-grade">{modulosSalvos.map(u => <CartaoUniverso key={u.id} universo={u} aoAlterar={salvou => alterarFavorito(u.id, salvou)} aoAlternarFavorito={alternarFavoritoDaConta} salvoControlado={modoRemoto ? salvos.includes(u.id) : undefined} bloqueado={bloqueadoRemoto}/>)}</div> :
             <div className="sala-vazio">
               <IconeKiwi tipo="collections" width="78" height="78"/>
               <h2>Ainda vazio.</h2><p>Salve seus universos favoritos enquanto explora a Kiwi.</p>
@@ -196,8 +268,8 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
 
       {erroLocal && <p className="sala-notificacao erro" role="alert">{erroLocal}</p>}
       {alteracao && <div className="sala-feedback-local" role="status">
-        <Check size={19}/><span>{alteracao.salvou ? "Salvo neste navegador." : "Removido dos salvos."}</span>
-        <button onClick={desfazer}>Desfazer</button><button className="sala-feedback-fechar" onClick={() => setAlteracao(null)} aria-label="Fechar aviso"><X size={18}/></button>
+        <Check size={19}/><span>{alteracao.salvou ? (modoRemoto ? "Salvo na sua conta." : "Salvo neste navegador.") : "Removido dos salvos."}</span>
+        <button onClick={desfazer} disabled={bloqueadoRemoto}>Desfazer</button><button className="sala-feedback-fechar" onClick={() => setAlteracao(null)} aria-label="Fechar aviso"><X size={18}/></button>
       </div>}
     </section>
   </main>;
