@@ -97,4 +97,4 @@ O GitHub Actions usa mvn verify para repetir as verificações nos próximos com
 
 ## Revisão para integração no endereço original
 
-Foram adicionados testes de integração com PostgreSQL temporário e MockMvc para primeira consulta vazia, idempotência, isolamento de contas, suspensão e resposta 429 com Retry-After. O JWT simulado nesses testes verifica autorização de recursos; a assinatura e os claims continuam cobertos pelos testes próprios de identidade. Resultados a conferir nos jobs do GitHub Actions; nenhum banco de produção é utilizado.
+Foram adicionados testes de integração com PostgreSQL temporário e MockMvc para primeira consulta vazia, idempotência, isolamento de contas, suspensão e resposta 429 com Retry-After. O JWT simulado nesses testes verifica autorização de recursos; a assinatura e os claims continuam cobertos pelos testes próprios de identidade. Resultado confirmado: 86 testes Java aprovados, zero falhas, zero erros e zero ignorados; build Docker aprovado. [Execução no GitHub Actions](https://github.com/lukaszwx/Kiwi/actions/runs/50365884843). Nenhum banco de produção foi utilizado.

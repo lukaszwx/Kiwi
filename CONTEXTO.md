@@ -38,7 +38,7 @@ Em 18/12/2026 foi concluida a etapa de favoritos autenticados:
 ## Revisao para manter o endereco original
 
 - Favoritos autenticados nao sao mais mesclados automaticamente aos salvos publicos do navegador. A troca de conta remonta o painel e consulta o servidor; falhas e operacoes offline nao alteram os favoritos remotos.
-- Desfazer solicita a operacao inversa ao servidor. Primeiro acesso retorna lista vazia; contas inativas continuam bloqueadas. Testes de isolamento, suspensao e limite 429 foram adicionados ao CI, juntamente com E2E simulados nos modos local e remoto.
+- Desfazer solicita a operacao inversa ao servidor. Primeiro acesso retorna lista vazia; contas inativas continuam bloqueadas. Testes de isolamento, suspensao e limite 429 foram adicionados ao CI, juntamente com E2E simulados nos modos local e remoto. Resultado: 86 testes Java (0 falhas, 0 erros); 12 testes Playwright aprovados em cada modo (1 ignorado por modo, intencional); TypeScript, Next.js e Docker aprovados. Evidencia: [GitHub Actions](https://github.com/lukaszwx/Kiwi/actions/runs/50365884843).
 - A producao frontend permanece no endereco oficial `kiwi-seven-mu.vercel.app`. A API ainda nao esta implantada e nao deve ser habilitada na Vercel ate a validacao operacional.
 
 ## Pendencias conhecidas
