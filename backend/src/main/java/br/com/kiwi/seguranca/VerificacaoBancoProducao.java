@@ -39,5 +39,16 @@ public class VerificacaoBancoProducao implements InitializingBean {
         if (!Integer.valueOf(4).equals(migracoes)) {
             throw new IllegalStateException("Execute as migracoes V1, V2, V3 e V4 antes da API");
         }
+        // A API não deve iniciar com acesso de escrita excessivo ou sem acesso à cápsula.
+        Boolean permissoesCapsula = consultas.queryForObject("""
+            SELECT has_table_privilege(current_user, 'public.capsulas_tempo', 'SELECT')
+                AND has_table_privilege(current_user, 'public.capsulas_tempo', 'INSERT')
+                AND has_table_privilege(current_user, 'public.capsulas_tempo', 'DELETE')
+                AND NOT has_any_column_privilege(current_user, 'public.capsulas_tempo', 'UPDATE')
+                AND NOT has_table_privilege(current_user, 'public.capsulas_tempo', 'TRUNCATE')
+            """, Boolean.class);
+        if (!Boolean.TRUE.equals(permissoesCapsula)) {
+            throw new IllegalStateException("Permissoes da role de runtime para capsulas incorretas");
+        }
     }
 }

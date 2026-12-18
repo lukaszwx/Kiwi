@@ -10,3 +10,13 @@ CREATE TABLE capsulas_tempo (
     UNIQUE (usuario_id, edicao)
 );
 REVOKE ALL ON capsulas_tempo FROM PUBLIC;
+
+-- Em staging, o runtime já existe. No PostgreSQL temporário dos testes,
+-- a role é criada separadamente e recebe o script de privilégios.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'kiwi_runtime') THEN
+        GRANT SELECT, INSERT, DELETE ON public.capsulas_tempo TO kiwi_runtime;
+    END IF;
+END;
+$$;

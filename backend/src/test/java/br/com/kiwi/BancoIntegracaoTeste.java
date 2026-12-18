@@ -20,6 +20,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -52,12 +56,21 @@ class BancoIntegracaoTeste {
         try {
             // JDBC conecta por TCP local. Não dependemos de sockets Unix,
             // que podem ser proibidos no ambiente de testes.
-            return EmbeddedPostgres.builder()
+            EmbeddedPostgres banco = EmbeddedPostgres.builder()
                 .setPort(0)
                 .setServerConfig("listen_addresses", "127.0.0.1")
                 .setServerConfig("unix_socket_directories", "")
                 .start();
-        } catch (IOException erro) {
+            // Reproduz a topologia hospedada: o runtime existe antes de Flyway rodar.
+            try (Connection conexao = DriverManager.getConnection(banco.getJdbcUrl("postgres","postgres"),"postgres","");
+                 Statement comando = conexao.createStatement()) {
+                comando.execute("CREATE ROLE kiwi_runtime NOLOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB NOBYPASSRLS");
+            } catch (SQLException erro) {
+                banco.close();
+                throw erro;
+            }
+            return banco;
+        } catch (IOException | SQLException erro) {
             throw new IllegalStateException("Falha ao iniciar PostgreSQL de teste", erro);
         }
     }
@@ -342,7 +355,13 @@ class BancoIntegracaoTeste {
 
     @Test void runtimeNaoPodeAdministrarBancoOuPromoverUsuario() throws Exception {
         assertThrows(IllegalStateException.class, () -> new VerificacaoBancoProducao(consultas).afterPropertiesSet());
-        consultas.execute("CREATE ROLE kiwi_runtime NOLOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB NOBYPASSRLS");
+        // A V4 já deve ter concedido exatamente os acessos da tabela nova.
+        assertTrue(Boolean.TRUE.equals(consultas.queryForObject("""
+            SELECT has_table_privilege('kiwi_runtime','public.capsulas_tempo','SELECT')
+                AND has_table_privilege('kiwi_runtime','public.capsulas_tempo','INSERT')
+                AND has_table_privilege('kiwi_runtime','public.capsulas_tempo','DELETE')
+                AND NOT has_any_column_privilege('kiwi_runtime','public.capsulas_tempo','UPDATE')
+            """, Boolean.class)));
         String permissoes = new ClassPathResource("implantacao/permissoes-runtime.sql")
             .getContentAsString(StandardCharsets.UTF_8);
         consultas.execute(permissoes);
