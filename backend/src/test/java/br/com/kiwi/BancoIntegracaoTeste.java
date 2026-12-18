@@ -323,6 +323,17 @@ class BancoIntegracaoTeste {
             .andExpect(status().isForbidden());
     }
 
+    @Test void capsulaRecusaCorpoExcessivoEValidaSemExporConteudo() throws Exception {
+        var identidade = jwt().jwt(token -> token.subject("uid-capsula-limite"));
+        cliente.perform(post("/api/v1/capsulas").with(identidade).contentType("application/json")
+                .content(" ".repeat(32769)))
+            .andExpect(status().isPayloadTooLarge());
+        cliente.perform(post("/api/v1/capsulas").with(identidade).contentType("application/json")
+                .content("{\"musicas\":[\"segredo-de-teste\"]}"))
+            .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("CONTEUDO_INVALIDO"))
+            .andExpect(jsonPath("$.dados").doesNotExist());
+    }
+
     @Test void migracoesSaoIdempotentesEmProcessoSeparado() {
         MigracoesKiwi.migrar(BANCO.getJdbcUrl("postgres", "postgres"), "postgres", "");
         assertEquals(4, consultas.queryForObject(
@@ -353,6 +364,12 @@ class BancoIntegracaoTeste {
             cliente.perform(delete("/api/v1/favoritos/discover")
                     .with(jwt().jwt(token -> token.subject("uid-runtime-restrito"))))
                 .andExpect(status().isOk());
+            cliente.perform(post("/api/v1/capsulas").with(jwt().jwt(token -> token.subject("uid-runtime-restrito")))
+                .contentType("application/json")
+                .content("""
+                    {"musicas":["A","B","C"],"mensagem":"D","memoria":"E","expectativa":"F"}
+                    """))
+                .andExpect(status().isCreated());
         } finally {
             consultas.execute("RESET ROLE");
         }

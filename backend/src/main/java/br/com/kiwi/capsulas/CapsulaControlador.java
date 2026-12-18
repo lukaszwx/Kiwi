@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -49,6 +51,12 @@ public class CapsulaControlador {
         servico.excluir(identidade.getSubject(), id);
         auditoria.registrar(identidade.getSubject(), "EXCLUIR_CAPSULA", "/api/v1/capsulas", "SUCESSO", null);
         return resposta(Map.of("id", id), HttpStatus.OK);
+    }
+
+    // Evita que o resolvedor padrão registre valores privados rejeitados nos logs.
+    @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class})
+    public ResponseEntity<Map<String, Object>> conteudoInvalido() {
+        return erro(HttpStatus.BAD_REQUEST, "CONTEUDO_INVALIDO");
     }
 
     @ExceptionHandler(ContaNaoAtivaExcecao.class)
