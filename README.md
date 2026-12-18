@@ -9,7 +9,7 @@ Marca independente de cultura, arte, música, design e tecnologia.
 - Três ferramentas locais: paleta, contraste e gradiente.
 - Backend Java 21, Spring Boot, Spring Security, PostgreSQL e Flyway.
 - A API expõe somente uma rota pública de saúde. Demais rotas estão fechadas.
-- Login, cadastro, curadoria musical e painel administrativo ainda não são serviços completos.
+- Backstage usa Firebase Auth para a fase de testes de conta; curadoria musical e painel administrativo ainda não são serviços completos. O acesso privado pelo Java continua bloqueado.
 - Todas as senhas e credenciais reais devem ficar fora do Git.
 
 ## Executar o frontend
@@ -17,6 +17,7 @@ Marca independente de cultura, arte, música, design e tecnologia.
 ```sh
 cd frontend
 npm ci
+# Copie .env.example para .env.local e configure o app Web do Firebase.
 npm run dev
 ```
 
@@ -51,7 +52,7 @@ A rota `GET /api/v1/saude` verifica se a API está respondendo. A conexão a uma
 
 ## Publicação
 
-Frontend: projeto Vercel com diretório raiz `frontend`. Backend: serviço Java separado (Railway como candidato), variáveis secretas configuradas no provedor. Nunca publique a autenticação até concluir os testes de autorização e a configuração do Firebase.
+Frontend: projeto Vercel com diretório raiz `frontend`. Backend: serviço Java separado (Railway como candidato), variáveis secretas configuradas no provedor. A autenticação nesta prévia é exclusiva para testes de identidade; não libere funções privadas nem abra o lançamento público antes da validação de tokens, revisão de autorização e políticas definitivas.
 
 ## Idioma do código
 

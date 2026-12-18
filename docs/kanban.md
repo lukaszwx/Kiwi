@@ -11,7 +11,9 @@
 - [x] Estrutura Next.js e Spring Boot
 - [x] Design system preliminar e ícones vetoriais
 - [x] Home e navegação responsivas
-- [x] Backstage visual (sem autenticação real)
+- [x] Backstage visual e integração do SDK de identidade Firebase (teste com respostas simuladas)
+- [ ] Habilitar provedores no console e testar conta real controlada
+- [ ] Validação de tokens e autorização no Java
 - [x] Três ferramentas de cor locais
 - [x] API de saúde e migração inicial
 - [ ] Integração e revisão visual em dispositivos reais

@@ -13,8 +13,8 @@ test("Backstage alterna entre login, cadastro e recuperação sem mudar a URL", 
   await expect(page.getByRole("textbox",{name:"Nome"})).toBeVisible();
   await expect(page).toHaveURL(/backstage$/);
   await page.getByRole("textbox",{name:"E-mail"}).fill("teste");
-  await expect(page.getByRole("alert")).toHaveText("Informe um e-mail válido.");
-  await page.getByRole("button",{name:"Entrar",exact:true}).click();
+  await expect(page.locator(".backstage-form").getByRole("alert")).toHaveText("Informe um e-mail válido.");
+  await page.getByRole("button",{name:"Entrar",exact:true}).first().click();
   await page.getByRole("button",{name:"Esqueceu sua senha?"}).click();
   await expect(page.getByRole("heading",{name:"Recuperar senha."})).toBeVisible();
   await expect(page.getByRole("button",{name:"Enviar instruções"})).toBeDisabled();
