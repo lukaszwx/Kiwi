@@ -1,0 +1,10 @@
+# Migracoes sao executadas por uma tarefa separada com credencial propria.
+spring:
+  flyway:
+    enabled: false
+  datasource:
+    hikari:
+      minimum-idle: 0
+      maximum-pool-size: 5
+      connection-timeout: 30000
+      idle-timeout: 60000

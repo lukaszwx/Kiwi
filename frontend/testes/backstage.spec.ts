@@ -183,3 +183,47 @@ test("Favoritos autenticados isolam contas, respeitam erros e desfazem no servid
   expect([...contaB]).toEqual(["tools"]);
   expect(escritas).toHaveLength(2);
 });
+
+test("Cápsula privada só confirma após API e notifica quando liberada", async ({page}) => {
+  test.skip(!process.env.NEXT_PUBLIC_API_URL, "Teste do fluxo com API simulada.");
+  await simularIdentidade(page);
+  const edicao = new Date().getUTCFullYear();
+  const resumo = {id:"capsula-teste",edicao,criadaEm:new Date().toISOString(),aberturaEm:new Date(Date.now()+365*86400000).toISOString(),disponivel:false};
+  let criada=false;
+  let escritas=0;
+  await page.route(/\/api\/v1\/capsulas(?:\/[^/?]+)?$/, async rota=>{
+    const headers={"access-control-allow-origin":"*","access-control-allow-headers":"Authorization,Content-Type","access-control-allow-methods":"GET,POST,DELETE,OPTIONS"};
+    if(rota.request().method()==="OPTIONS")return rota.fulfill({status:204,headers});
+    const token=rota.request().headers().authorization;
+    expect(token).toMatch(/^Bearer /);
+    if(rota.request().method()==="POST"){
+      const dados=rota.request().postDataJSON();
+      expect(dados.musicas).toEqual(["Música A","Música B","Música C"]);
+      expect(dados.memoria).toBe("Memória privada de teste");
+      criada=true;escritas++;
+      return rota.fulfill({status:201,headers,json:{sucesso:true,dados:resumo}});
+    }
+    return rota.fulfill({status:200,headers,json:{sucesso:true,dados:criada?[resumo]:[]}});
+  });
+  await entrar(page);
+  await page.getByRole("button",{name:"Cápsula",exact:true}).click();
+  await page.getByRole("button",{name:"Criar minha cápsula"}).click();
+  for(const [i,letra] of ["A","B","C"].entries())await page.getByLabel("Música "+(i+1),{exact:true}).fill("Música "+letra);
+  await page.getByRole("button",{name:"Continuar"}).click();
+  await page.getByLabel("Uma memória",{exact:true}).fill("Memória privada de teste");
+  await page.getByLabel("Uma mensagem para você").fill("Mensagem privada");
+  await page.getByLabel("O que espera daqui a um ano").fill("Expectativa privada");
+  await page.getByRole("button",{name:"Continuar"}).click();
+  await expect(page.getByRole("button",{name:"Selar cápsula"})).toBeDisabled();
+  await page.getByRole("checkbox",{name:"Entendi e quero selar minha cápsula."}).check();
+  await page.getByRole("button",{name:"Selar cápsula"}).click();
+  await expect(page.getByText("Sua cápsula foi selada.")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Selada"})).toBeDisabled();
+  expect(escritas).toBe(1);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain("Memória privada de teste");
+  resumo.disponivel=true;
+  await page.getByRole("button",{name:/Notificações/}).click();
+  await expect(page.getByText("Sua cápsula de "+edicao+" está pronta para abrir.")).toBeVisible();
+  await page.getByRole("button",{name:"Dispensar notificação"}).click();
+  await expect(page.getByText("Sua cápsula de "+edicao+" está pronta para abrir.")).toHaveCount(0);
+});

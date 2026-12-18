@@ -1,6 +1,10 @@
 package br.com.kiwi.seguranca;
 
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.ReadListener;
+import jakarta.servlet.ServletInputStream;
+import jakarta.servlet.http.HttpServletRequestWrapper;
+import java.io.ByteArrayInputStream;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -31,7 +35,7 @@ public class FiltroLimiteTaxa extends OncePerRequestFilter {
         FilterChain cadeia
     ) throws ServletException, IOException {
         String caminho = requisicao.getRequestURI();
-        if (!caminho.startsWith("/api/v1/favoritos")) {
+        if (!caminho.startsWith("/api/v1/favoritos") && !caminho.startsWith("/api/v1/capsulas")) {
             cadeia.doFilter(requisicao, resposta);
             return;
         }
@@ -60,7 +64,40 @@ public class FiltroLimiteTaxa extends OncePerRequestFilter {
             resposta.getWriter().write("{\"sucesso\":false,\"codigo\":\"MUITAS_REQUISICOES\",\"mensagem\":\"Limite temporario excedido.\"}");
             return;
         }
+        if ("/api/v1/capsulas".equals(caminho) && "POST".equalsIgnoreCase(requisicao.getMethod())) {
+            // Limita também corpos enviados sem Content-Length, antes da desserialização JSON.
+            final int limiteCorpo = 32768;
+            if (requisicao.getContentLengthLong() > limiteCorpo) {
+                corpoExcedido(resposta);
+                return;
+            }
+            byte[] bytes = requisicao.getInputStream().readNBytes(limiteCorpo + 1);
+            if (bytes.length > limiteCorpo) {
+                corpoExcedido(resposta);
+                return;
+            }
+            var copia = new HttpServletRequestWrapper(requisicao) {
+                private final ByteArrayInputStream entrada = new ByteArrayInputStream(bytes);
+                @Override public ServletInputStream getInputStream() {
+                    return new ServletInputStream() {
+                        @Override public int read() { return entrada.read(); }
+                        @Override public int read(byte[] b, int off, int len) { return entrada.read(b, off, len); }
+                        @Override public boolean isFinished() { return entrada.available() == 0; }
+                        @Override public boolean isReady() { return true; }
+                        @Override public void setReadListener(ReadListener ouvinte) { throw new UnsupportedOperationException("Leitura sincrona"); }
+                    };
+                }
+            };
+            cadeia.doFilter(copia, resposta);
+            return;
+        }
         cadeia.doFilter(requisicao, resposta);
+    }
+
+    private static void corpoExcedido(HttpServletResponse resposta) throws IOException {
+        resposta.setStatus(413);
+        resposta.setContentType("application/json");
+        resposta.getWriter().write("{\"sucesso\":false,\"codigo\":\"CORPO_MUITO_GRANDE\"}");
     }
 
     // Descarta buckets ociosos para não acumular UIDs indefinidamente em memória.
