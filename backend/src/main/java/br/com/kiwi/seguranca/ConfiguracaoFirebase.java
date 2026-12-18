@@ -23,6 +23,9 @@ import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.web.client.RestTemplate;
 import com.google.auth.oauth2.GoogleCredentials;
+import com.google.auth.oauth2.ServiceAccountCredentials;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.auth.FirebaseAuth;
@@ -41,7 +44,8 @@ public class ConfiguracaoFirebase {
     @Bean
     JwtDecoder decodificadorFirebase(
         @Value("${kiwi.firebase.projeto-id:}") String projeto,
-        @Value("${kiwi.firebase.admin-verificacao-habilitada:false}") boolean verificacaoAdministrativa
+        @Value("${kiwi.firebase.admin-verificacao-habilitada:false}") boolean verificacaoAdministrativa,
+        @Value("${FIREBASE_ADMIN_CREDENCIAL_JSON:}") String credencialJson
     ) {
         if (projeto == null || projeto.isBlank()) {
             // Sem configuração, a autenticação falha fechada; o health check segue disponível.
@@ -53,7 +57,7 @@ public class ConfiguracaoFirebase {
 
         var decodificador = criarDecodificador(projeto, CHAVES_PUBLICAS);
         if (!verificacaoAdministrativa) return decodificador;
-        inicializarFirebaseAdministrativo(projeto);
+        inicializarFirebaseAdministrativo(projeto, credencialJson);
         return token -> {
             try {
                 FirebaseAuth.getInstance().verifyIdToken(token, true);
@@ -64,17 +68,27 @@ public class ConfiguracaoFirebase {
         };
     }
 
-    private void inicializarFirebaseAdministrativo(String projeto) {
+    private void inicializarFirebaseAdministrativo(String projeto, String credencialJson) {
         if (!FirebaseApp.getApps().isEmpty()) return;
         try {
+            // ADC continua preferivel quando disponibilizado pelo provedor. Em Railway, a credencial pode vir de uma variável protegida.
+            GoogleCredentials credenciais;
+            if (credencialJson == null || credencialJson.isBlank()) {
+                credenciais = GoogleCredentials.getApplicationDefault();
+            } else {
+                var conta = ServiceAccountCredentials.fromStream(new ByteArrayInputStream(credencialJson.getBytes(StandardCharsets.UTF_8)));
+                if (!projeto.equals(conta.getProjectId())) throw new IOException("Projeto da credencial divergente");
+                credenciais = conta;
+            }
             var opcoes = FirebaseOptions.builder()
-                .setCredentials(GoogleCredentials.getApplicationDefault())
+                .setCredentials(credenciais)
                 .setProjectId(projeto)
                 .build();
             FirebaseApp.initializeApp(opcoes);
-        } catch (IOException erro) {
+        } catch (IOException | IllegalArgumentException erro) {
+            // Nunca exponha o conteudo da credencial em logs ou excecoes.
             throw new IllegalStateException(
-                "Credencial administrativa Firebase indisponivel; autenticacao privada foi negada", erro);
+                "Credencial administrativa Firebase indisponivel ou invalida; autenticacao privada foi negada");
         }
     }
 

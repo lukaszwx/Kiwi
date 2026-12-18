@@ -33,7 +33,7 @@ Concluidos no codigo:
 Pendente antes da implantacao:
 - Configurar credencial administrativa real e habilitar verificacao de revogacao.
 - Validar credencial ADC e revogacao/desativacao em staging.
-- Separar role de migracao e role de runtime no PostgreSQL.
+- Provisionar as roles separadas de migracao/runtime conforme [implantacao](docs/implantacao.md); codigo, comando de migracao e script de privilegios preparados.
 - Configurar Neon/Railway, secrets, TLS, HTTPS e origem CORS real.
 - Fazer smoke test em staging com Neon, HTTPS, CORS, auditoria e backup.
 - Build Docker aprovado pelo GitHub Actions em 18/12/2026; repetir na imagem final de implantacao.

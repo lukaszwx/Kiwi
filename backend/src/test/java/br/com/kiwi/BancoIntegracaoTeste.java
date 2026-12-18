@@ -1,6 +1,9 @@
 package br.com.kiwi;
 
 import br.com.kiwi.seguranca.AutorizacaoServico;
+import br.com.kiwi.seguranca.VerificacaoBancoProducao;
+import org.springframework.core.io.ClassPathResource;
+import java.nio.charset.StandardCharsets;
 import br.com.kiwi.seguranca.ContaNaoAtivaExcecao;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import org.junit.jupiter.api.AfterAll;
@@ -273,5 +276,43 @@ class BancoIntegracaoTeste {
             .andExpect(header().string("Retry-After", "60"));
         cliente.perform(get("/api/v1/favoritos").with(jwt().jwt(token -> token.subject("uid-limite-outro"))))
             .andExpect(status().isOk());
+    }
+
+    @Test void prontidaoConfirmaConexaoAoPostgres() throws Exception {
+        cliente.perform(get("/api/v1/prontidao"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.sucesso").value(true));
+    }
+
+    @Test void migracoesSaoIdempotentesEmProcessoSeparado() {
+        MigracoesKiwi.migrar(BANCO.getJdbcUrl("postgres", "postgres"), "postgres", "");
+        assertEquals(3, consultas.queryForObject(
+            "SELECT COUNT(*) FROM flyway_schema_history WHERE success", Integer.class));
+    }
+
+    @Test void runtimeNaoPodeAdministrarBancoOuPromoverUsuario() throws Exception {
+        assertThrows(IllegalStateException.class, () -> new VerificacaoBancoProducao(consultas).afterPropertiesSet());
+        consultas.execute("CREATE ROLE kiwi_runtime NOLOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB NOBYPASSRLS");
+        String permissoes = new ClassPathResource("implantacao/permissoes-runtime.sql")
+            .getContentAsString(StandardCharsets.UTF_8);
+        consultas.execute(permissoes);
+        consultas.execute("SET LOCAL ROLE kiwi_runtime");
+        try {
+            new VerificacaoBancoProducao(consultas).afterPropertiesSet();
+            assertFalse(Boolean.TRUE.equals(consultas.queryForObject(
+                "SELECT has_column_privilege(current_user, 'usuarios', 'papel', 'UPDATE')", Boolean.class)));
+            assertFalse(Boolean.TRUE.equals(consultas.queryForObject(
+                "SELECT has_table_privilege(current_user, 'publicacoes', 'INSERT')", Boolean.class)));
+            cliente.perform(put("/api/v1/favoritos/discover")
+                    .with(jwt().jwt(token -> token.subject("uid-runtime-restrito"))))
+                .andExpect(status().isCreated());
+            cliente.perform(get("/api/v1/favoritos")
+                    .with(jwt().jwt(token -> token.subject("uid-runtime-restrito"))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.dados[0]").value("discover"));
+            cliente.perform(delete("/api/v1/favoritos/discover")
+                    .with(jwt().jwt(token -> token.subject("uid-runtime-restrito"))))
+                .andExpect(status().isOk());
+        } finally {
+            consultas.execute("RESET ROLE");
+        }
     }
 }

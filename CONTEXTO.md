@@ -41,6 +41,12 @@ Em 18/12/2026 foi concluida a etapa de favoritos autenticados:
 - Desfazer solicita a operacao inversa ao servidor. Primeiro acesso retorna lista vazia; contas inativas continuam bloqueadas. Testes de isolamento, suspensao e limite 429 foram adicionados ao CI, juntamente com E2E simulados nos modos local e remoto. Resultado: 86 testes Java (0 falhas, 0 erros); 12 testes Playwright aprovados em cada modo (1 ignorado por modo, intencional); TypeScript, Next.js e Docker aprovados. Evidencia: [GitHub Actions](https://github.com/lukaszwx/Kiwi/actions/runs/50365884843).
 - A producao frontend permanece no endereco oficial `kiwi-seven-mu.vercel.app`. A API ainda nao esta implantada e nao deve ser habilitada na Vercel ate a validacao operacional.
 
+## Preparacao da implantacao
+
+- Perfil producao exige verificacao de certificado e host do PostgreSQL, verificacao de revogacao Firebase e migracoes executadas separadamente da API. A tarefa `--migrar` reaproveita Flyway com credenciais especificas e nao abre HTTP.
+- Verificacao de privilegios e de migracoes no inicio da API, script de concessoes minimas e rota de prontidao PostgreSQL adicionados. Configuracao completa em [implantacao](docs/implantacao.md).
+- A API ainda nao foi conectada ao frontend; conta Railway/Neon, secrets dedicados e validacao real sao pendencias externas.
+
 ## Pendencias conhecidas
 
 - Configurar a credencial administrativa real e habilitar verificacao de revogacao/desativacao.

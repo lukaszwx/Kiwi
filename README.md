@@ -56,7 +56,7 @@ Os salvos de universos públicos funcionam no armazenamento local do navegador; 
 
 ## Publicação
 
-Frontend: projeto Vercel com diretório raiz `frontend`. Backend: serviço Java separado (Railway como candidato), variáveis secretas configuradas no provedor. A autenticação nesta prévia é exclusiva para testes de identidade; não libere funções privadas nem abra o lançamento público antes dos testes de revogação, autorização granular, proteção contra abuso e revisão das políticas definitivas.
+Frontend: projeto Vercel com diretório raiz `frontend`. Backend: serviço Docker Java separado no Railway, com banco Neon PostgreSQL e variáveis secretas no provedor. Consulte [implantação](docs/implantacao.md). A autenticação nesta prévia é exclusiva para testes de identidade; não libere funções privadas nem abra o lançamento público antes dos testes de revogação, autorização granular, proteção contra abuso e revisão das políticas definitivas.
 
 ## Pendências antes da implantação
 

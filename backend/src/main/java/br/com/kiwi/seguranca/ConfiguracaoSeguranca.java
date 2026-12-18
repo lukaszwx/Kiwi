@@ -126,7 +126,7 @@ public class ConfiguracaoSeguranca {
                     "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))
                 .cacheControl(Customizer.withDefaults()))
             .authorizeHttpRequests(regras -> regras
-                .requestMatchers(HttpMethod.GET, "/api/v1/saude").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/saude", "/api/v1/prontidao").permitAll()
                 .anyRequest().denyAll())
             .build();
     }
