@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -66,6 +67,7 @@ class BancoIntegracaoTeste {
         propriedades.add("spring.datasource.url", () -> BANCO.getJdbcUrl("postgres", "postgres"));
         propriedades.add("spring.datasource.username", () -> "postgres");
         propriedades.add("spring.datasource.password", () -> "");
+        propriedades.add("KIWI_CAPSULA_CHAVE", () -> java.util.Base64.getEncoder().encodeToString(new byte[32]));
     }
 
     @AfterAll
@@ -225,7 +227,7 @@ class BancoIntegracaoTeste {
     @Test void papelSemConcessaoNaoTemPermissaoSobreDados() {
         // CREATE ROLE sem LOGIN apenas no banco temporário e dentro da transação do teste.
         consultas.execute("CREATE ROLE kiwi_teste_sem_concessao NOLOGIN");
-        for (String tabela : new String[]{"usuarios", "publicacoes", "favoritos", "favoritos_universos", "auditoria_seguranca"}) {
+        for (String tabela : new String[]{"usuarios", "publicacoes", "favoritos", "favoritos_universos", "auditoria_seguranca", "capsulas_tempo"}) {
             for (String permissao : new String[]{"SELECT", "INSERT", "UPDATE", "DELETE"}) {
                 Boolean concedida = consultas.queryForObject(
                     "SELECT has_table_privilege('kiwi_teste_sem_concessao', ?, ?)", Boolean.class, tabela, permissao);
@@ -283,9 +285,47 @@ class BancoIntegracaoTeste {
             .andExpect(status().isOk()).andExpect(jsonPath("$.sucesso").value(true));
     }
 
+    @Test void capsulaPrivadaSeladaEDataControladaNoBanco() throws Exception {
+        String conteudo = """
+            {"musicas":["musica A","musica B","musica C"],"mensagem":"segredo privado","memoria":"uma memoria","expectativa":"uma expectativa"}
+            """;
+        cliente.perform(get("/api/v1/capsulas")).andExpect(status().isUnauthorized());
+        var jwtA = jwt().jwt(token -> token.subject("uid-capsula-a").claim("email","capsula-a@exemplo.test"));
+        var jwtB = jwt().jwt(token -> token.subject("uid-capsula-b").claim("email","capsula-b@exemplo.test"));
+        var resposta = cliente.perform(post("/api/v1/capsulas").with(jwtA)
+                .contentType("application/json").content(conteudo))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.dados.disponivel").value(false))
+            .andExpect(jsonPath("$.dados.conteudo").doesNotExist()).andReturn();
+        var id = UUID.fromString(new com.fasterxml.jackson.databind.ObjectMapper()
+            .readTree(resposta.getResponse().getContentAsString()).path("dados").path("id").asText());
+        assertFalse(new String(consultas.queryForObject("SELECT conteudo_cifrado FROM capsulas_tempo WHERE id = ?", byte[].class, id), StandardCharsets.UTF_8).contains("segredo privado"));
+        cliente.perform(get("/api/v1/capsulas").with(jwtA)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.dados[0].conteudo").doesNotExist());
+        cliente.perform(get("/api/v1/capsulas/" + id).with(jwtA)).andExpect(status().isLocked());
+        cliente.perform(get("/api/v1/capsulas/" + id).with(jwtB)).andExpect(status().isNotFound());
+        cliente.perform(delete("/api/v1/capsulas/" + id).with(jwtB)).andExpect(status().isNotFound());
+        cliente.perform(post("/api/v1/capsulas").with(jwtA).contentType("application/json").content(conteudo))
+            .andExpect(status().isConflict());
+        consultas.update("UPDATE capsulas_tempo SET criado_em = now() - interval '366 days', abertura_em = now() - interval '1 day' WHERE id = ?", id);
+        cliente.perform(get("/api/v1/capsulas/" + id).with(jwtA)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.dados.conteudo.mensagem").value("segredo privado"));
+        cliente.perform(delete("/api/v1/capsulas/" + id).with(jwtA)).andExpect(status().isOk());
+        cliente.perform(get("/api/v1/capsulas/" + id).with(jwtA)).andExpect(status().isNotFound());
+    }
+
+    @Test void capsulaRecusaConteudoIncompletoEContaSuspensa() throws Exception {
+        cliente.perform(post("/api/v1/capsulas").with(jwt().jwt(token -> token.subject("uid-capsula-invalida")))
+                .contentType("application/json").content("{\"musicas\":[\"a\"]}"))
+            .andExpect(status().isBadRequest());
+        cadastrarUsuario("uid-capsula-suspensa", "capsula-suspensa@exemplo.test");
+        consultas.update("UPDATE usuarios SET status = 'SUSPENSO' WHERE firebase_uid = ?", "uid-capsula-suspensa");
+        cliente.perform(get("/api/v1/capsulas").with(jwt().jwt(token -> token.subject("uid-capsula-suspensa"))))
+            .andExpect(status().isForbidden());
+    }
+
     @Test void migracoesSaoIdempotentesEmProcessoSeparado() {
         MigracoesKiwi.migrar(BANCO.getJdbcUrl("postgres", "postgres"), "postgres", "");
-        assertEquals(3, consultas.queryForObject(
+        assertEquals(4, consultas.queryForObject(
             "SELECT COUNT(*) FROM flyway_schema_history WHERE success", Integer.class));
     }
 
@@ -302,6 +342,8 @@ class BancoIntegracaoTeste {
                 "SELECT has_column_privilege(current_user, 'usuarios', 'papel', 'UPDATE')", Boolean.class)));
             assertFalse(Boolean.TRUE.equals(consultas.queryForObject(
                 "SELECT has_table_privilege(current_user, 'publicacoes', 'INSERT')", Boolean.class)));
+            assertFalse(Boolean.TRUE.equals(consultas.queryForObject(
+                "SELECT has_table_privilege(current_user, 'capsulas_tempo', 'UPDATE')", Boolean.class)));
             cliente.perform(put("/api/v1/favoritos/discover")
                     .with(jwt().jwt(token -> token.subject("uid-runtime-restrito"))))
                 .andExpect(status().isCreated());

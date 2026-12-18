@@ -37,3 +37,26 @@ test("Ferramentas calculam contraste local", async ({page}) => {
   await page.locator("input[type=color]").last().fill("#000000");
   await expect(page.getByText("21.00:1")).toBeVisible();
 });
+
+test("Tema escuro é aplicado e preservado após recarregar", async ({page}) => {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Ativar tema escuro"}).click();
+  await expect(page.locator("html")).toHaveAttribute("data-tema","escuro");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-tema","escuro");
+  await page.getByRole("button",{name:"Ativar tema claro"}).click();
+  await expect(page.locator("html")).toHaveAttribute("data-tema","claro");
+});
+
+test("Dock mobile flutua, abre busca e recolhe na rolagem", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.getByRole("navigation",{name:"Navegação móvel"}).getByRole("button",{name:"Buscar"}).click();
+  await page.getByRole("textbox",{name:"Buscar universos"}).fill("tools");
+  await expect(page.locator(".dock-resultados").getByText("Tools",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Fechar busca"}).click();
+  await page.evaluate(()=>window.scrollTo({top:500,behavior:"instant"}));
+  await expect(page.locator(".dock-movel")).toHaveClass(/compacto/);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

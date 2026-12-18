@@ -50,3 +50,10 @@ Pendente antes da implantacao:
 - Implementar administracao, agendamento e auditoria.
 - Executar testes E2E reais, acessibilidade, desempenho, LGPD e revisao juridica.
 - Preparar lancamento publico da v1.0.
+
+### Motion & Backstage (v0.2)
+- [x] Implementar tema líquido com alternativa acessível, dock móvel e ícones de marca.
+- [x] Implementar cápsula anual e criptografia no backend, fluxo privado no frontend e aviso de abertura.
+- [ ] Aprovar verificações de CI e revisar experiência em dispositivos reais.
+- [ ] Aplicar migração V4, privilégios e chave em ambiente controlado, verificar API real e promover versão.
+- [ ] Evoluir notificações persistentes e upload seguro de foto.

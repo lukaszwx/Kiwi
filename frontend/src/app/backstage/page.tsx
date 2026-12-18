@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { createUserWithEmailAndPassword, GoogleAuthProvider, onIdTokenChanged, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile, type User } from "firebase/auth";
+import { ControleTema } from "../../componentes/TemaKiwi";
 import { Marca } from "../../componentes/Marca";
 import { PainelBackstage, type PerfilBackstage } from "../../componentes/PainelBackstage";
 import { firebaseConfigurado, mensagemDeErro, obterAutenticacao } from "../../servicos/firebase";
@@ -30,7 +31,7 @@ export default function Backstage() {
   const nomeInvalido = modo === "cadastro" && !!nome && !nome.trim();
 
   function atualizarPerfil(usuario: User | null) {
-    setPerfil(usuario ? {uid: usuario.uid, displayName: usuario.displayName, email: usuario.email, emailVerified: usuario.emailVerified, provedores: usuario.providerData.map(provedor => provedor.providerId)} : null);
+    setPerfil(usuario ? {uid: usuario.uid, photoURL: usuario.photoURL, displayName: usuario.displayName, email: usuario.email, emailVerified: usuario.emailVerified, provedores: usuario.providerData.map(provedor => provedor.providerId)} : null);
   }
 
   useEffect(() => {
@@ -197,7 +198,7 @@ export default function Backstage() {
 
   return <main className="backstage">
     <aside className="backstage-arte"><Marca/><img src="/artes/backstage.webp" width="1122" height="1402" alt="Personagem abrindo uma porta para um estúdio criativo"/></aside>
-    <section className="backstage-form">
+    <section className="backstage-form"><div className="auth-tema"><ControleTema/></div>
       <Link href="/" className="voltar"><ArrowLeft size={18}/> Início</Link>
         {modo !== "recuperar" && <div className="abas-autenticacao"><span className={modo === "cadastro" ? "seletor cadastro" : "seletor"}/><button type="button" disabled={ocupado} aria-pressed={modo === "entrar"} onClick={() => alterarModo("entrar")}>Entrar</button><button type="button" disabled={ocupado} aria-pressed={modo === "cadastro"} onClick={() => alterarModo("cadastro")}>Criar conta</button></div>}
         {modo === "recuperar" && <button type="button" disabled={ocupado} className="voltar" onClick={() => alterarModo("entrar")}><ArrowLeft size={18}/> Voltar ao login</button>}

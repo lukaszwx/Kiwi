@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Marca } from "./Marca";
 import { IconeKiwi } from "./IconeKiwi";
 import { universos } from "../dados/universos";
+import { ControleTema } from "./TemaKiwi";
 import { BotaoSalvar } from "./BotaoSalvar";
 
 export default function Inicio() {
@@ -47,8 +48,8 @@ export default function Inicio() {
     <header className="cabecalho">
       <Marca/>
       <nav aria-label="Navegação principal" className="nav-desktop">{universos.map(u=><a key={u.id} href={`#${u.id}`}>{u.nome}</a>)}</nav>
-      <div className="acoes-cabecalho">
-        <button className="botao-icone" aria-label="Buscar" aria-expanded={buscaAberta} onClick={()=>{setBuscaAberta(!buscaAberta);setMenu(false);}}><Search size={22}/></button>
+      <div className="acoes-cabecalho"><ControleTema/>
+        <button className="botao-icone" aria-label="Buscar" aria-expanded={buscaAberta} onClick={()=>{setBuscaAberta(!buscaAberta);setMenu(false);}}><IconeKiwi tipo="buscar" width="24"/></button>
         <Link className="entrar" href="/backstage" aria-label="Backstage"><IconeKiwi tipo="perfil"/> <span>Backstage</span></Link>
         <button className="botao-icone menu-mobile" aria-label={menu?"Fechar menu":"Abrir menu"} aria-expanded={menu} onClick={()=>{setMenu(!menu);setBuscaAberta(false);}}>{menu?<X/>:<Menu/>}</button>
       </div>

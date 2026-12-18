@@ -67,3 +67,11 @@ Em 18/12/2026 foi concluida a etapa de favoritos autenticados:
 - Descoberta completa, radio, administracao, MFA admin, Collections completo e publicacoes nao possuem implementacao completa.
 - O backend nao esta implantado.
 - Os E2E autenticados simulados nao comprovam a configuracao Firebase real do ambiente.
+
+## v0.2 — Motion & Backstage (branch de desenvolvimento)
+- Tema claro/escuro persistido localmente, revelação circular a partir do botão (View Transitions quando suportado; alternativa imediata).
+- Dock móvel, ícones Kiwi vetoriais, busca e menu expansíveis; barra de progresso de rolagem.
+- Backstage: avatar do Google ou inicial, salvos, conta, cápsulas e notificações internas. As notificações de ações e dispensas vivem na sessão; o desbloqueio vem da API.
+- Cápsula: três músicas e três registros escritos, uma por edição UTC, 365 dias de espera definidos pelo PostgreSQL. Conteúdo cifrado com AES-256-GCM, sem cópia local, com UID e UUID autenticados. Desenvolvimento em branch, sem ativação de produção até verificação e migração.
+- Antes de atualizar a API: aplicar V4 com usuário de migração e reaplicar os grants do runtime. Configurar KIWI_CAPSULA_CHAVE (32 bytes aleatórios em Base64) exclusivamente no Railway; guardar cópia segura da chave, pois perdê-la torna o conteúdo irrecuperável. Nunca usar a chave de teste fora dos testes.
+- Upload de avatar, notificações persistentes/push, gestos adicionais de navegação e revisão visual em dispositivos reais ficam para uma próxima etapa.

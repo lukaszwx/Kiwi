@@ -1,7 +1,12 @@
 "use client";
+import gsap from "gsap";
+import { ControleTema } from "./TemaKiwi";
+import { usarRolagem } from "./usarRolagem";
+import { PainelCapsula } from "./PainelCapsula";
+import { listarCapsulas, type ResumoCapsula } from "../servicos/capsulas";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Bookmark, Check, ChevronRight, CircleHelp, Home, LoaderCircle, LogOut, Mail, Settings2, ShieldCheck, UserRound, WifiOff, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bookmark, Check, ChevronRight, CircleHelp, LoaderCircle, LogOut, Mail, ShieldCheck, UserRound, WifiOff, X } from "lucide-react";
 import { Marca } from "./Marca";
 import { IconeKiwi } from "./IconeKiwi";
 import { BotaoSalvar } from "./BotaoSalvar";
@@ -12,13 +17,15 @@ import { obterAutenticacao } from "../servicos/firebase";
 
 export type PerfilBackstage = {
   uid: string;
+  photoURL?: string | null;
   displayName: string | null;
   email: string | null;
   emailVerified: boolean;
   provedores: string[];
 };
 
-type Aba = "inicio" | "salvos" | "conta";
+type Aba = "inicio" | "salvos" | "conta" | "capsula" | "notificacoes";
+const abas = [{id:"inicio",nome:"Minha sala",icone:"home"},{id:"salvos",nome:"Salvos",icone:"salvos"},{id:"capsula",nome:"Cápsula",icone:"capsula"},{id:"notificacoes",nome:"Notificações",icone:"notificacoes"},{id:"conta",nome:"Minha conta",icone:"perfil"}] as const;
 
 type Propriedades = {
   perfil: PerfilBackstage;
@@ -39,7 +46,7 @@ function CartaoUniverso({ universo, aoAlterar, aoAlternarFavorito, salvoControla
   salvoControlado?: boolean;
   bloqueado?: boolean;
 }) {
-  return <article className="sala-card">
+  return <article className="sala-card" data-universo={universo.id}>
     <Link href={universo.destino} className="sala-card-link">
       <div className="sala-imagem"><img src={`/artes/${universo.imagem}.webp`} alt="" width="1672" height="941" loading="lazy"/></div>
       <div className="sala-card-texto">
@@ -56,6 +63,32 @@ function CartaoUniverso({ universo, aoAlterar, aoAlternarFavorito, salvoControla
 export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNome, aoReenviar,
   aoConferir, aoRecuperarSenha, aoSair }: Propriedades) {
   const [aba, setAba] = useState<Aba>("inicio");
+  const compacto = usarRolagem();
+  const [capsulas, definirCapsulas] = useState<ResumoCapsula[]|null>(null);
+  const [consultando, definirConsultando] = useState(false);
+  const [falhaCapsula, definirFalhaCapsula] = useState("");
+  const [versaoCapsula, atualizarCapsula] = useState(0);
+  const [avisos, definirAvisos] = useState<{id:string;texto:string}[]>([]);
+  const [dispensados, definirDispensados] = useState<string[]>([]);
+  const [saindo, definirSaindo] = useState<string|null>(null);
+  const tempoAviso = useRef<ReturnType<typeof setTimeout>|null>(null);
+  const ultimaFoto = perfil.photoURL;
+  const foto = ultimaFoto && /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(ultimaFoto) ? ultimaFoto : null;
+  useEffect(() => () => {if(tempoAviso.current)clearTimeout(tempoAviso.current);}, []);
+  useEffect(() => {
+    if(!online || (aba!=="capsula" && aba!=="notificacoes"))return;
+    let ativo=true;
+    const controlador=new AbortController();
+    definirConsultando(true);definirFalhaCapsula("");
+    void listarCapsulas(perfil.uid,controlador.signal).then(itens=>{if(ativo)definirCapsulas(itens);}).catch(e=>{if(ativo)definirFalhaCapsula(e instanceof Error?e.message:"Não foi possível consultar cápsulas.");}).finally(()=>{if(ativo)definirConsultando(false);});
+    return ()=>{ativo=false;controlador.abort();};
+  },[aba,online,perfil.uid,versaoCapsula]);
+  const notificacoes = [...(capsulas??[]).filter(c=>c.disponivel).map(c=>({id:c.id,texto:"Sua cápsula de "+c.edicao+" está pronta para abrir."})),...avisos].filter(a=>!dispensados.includes(a.id));
+  function dispensar(id:string) {
+    if(saindo)return;
+    definirSaindo(id);
+    tempoAviso.current=setTimeout(()=>{definirDispensados(v=>[...v,id]);definirSaindo(null);},matchMedia("(prefers-reduced-motion: reduce)").matches?0:180);
+  }
   const [nome, setNome] = useState(perfil.displayName ?? "");
   const [salvando, setSalvando] = useState(false);
   const [recuperando, setRecuperando] = useState(false);
@@ -135,6 +168,26 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
     ...(perfil.provedores.includes("password") ? ["E-mail e senha"] : []),
   ].join(" · ") || "Firebase";
   const modulosSalvos = universos.filter(u => salvos.includes(u.id));
+  const gradeSalvos = useRef<HTMLDivElement>(null);
+  const posicoesSalvos = useRef(new Map<string,DOMRect>());
+  // FLIP: os itens restantes deslizam para o espaço liberado após confirmação.
+  useLayoutEffect(()=>{
+    const grade = gradeSalvos.current;
+    if(!grade){posicoesSalvos.current.clear();return;}
+    const novos=new Map<string,DOMRect>();
+    const animar=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animacoes:gsap.core.Tween[]=[];
+    grade.querySelectorAll<HTMLElement>("[data-universo]").forEach(card=>{
+      const id=card.dataset.universo!;
+      const anterior=posicoesSalvos.current.get(id);
+      const caixa=card.getBoundingClientRect();novos.set(id,caixa);
+      if(animar&&anterior&&(anterior.x!==caixa.x||anterior.y!==caixa.y)){
+        animacoes.push(gsap.fromTo(card,{x:anterior.x-caixa.x,y:anterior.y-caixa.y},{x:0,y:0,duration:.26,ease:"power2.out",clearProps:"transform"}));
+      }
+    });
+    posicoesSalvos.current=novos;
+    return ()=>{animacoes.forEach(a=>a.kill());grade.querySelectorAll<HTMLElement>("[data-universo]").forEach(card=>card.style.removeProperty("transform"));};
+  },[aba,salvos.join(",")]);
 
   // A tela de login móvel pode estar rolada até o botão de entrada.
   // Reposiciona a sala antes de pintar, sem perder tempo com animação de scroll.
@@ -150,6 +203,7 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
   function alterarFavorito(id: IdUniverso, salvou: boolean) {
     setErroLocal("");
     setAlteracao({id, salvou});
+    definirAvisos(v=>[{id:crypto.randomUUID(),texto:universos.find(u=>u.id===id)?.nome+(salvou?" foi salvo.":" foi removido dos salvos.")},...v].slice(0,20));
   }
 
   async function desfazer() {
@@ -159,6 +213,7 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
         const universo = universos.find(item => item.id === alteracao.id);
         if (!universo || !await gravarRemoto(universo, !alteracao.salvou)) return;
       } else definirSalvo(alteracao.id, !alteracao.salvou);
+      definirAvisos(v=>[{id:crypto.randomUUID(),texto:"Alteração dos salvos desfeita."},...v].slice(0,20));
       setAlteracao(null);
       setErroLocal("");
     } catch { setErroLocal("Não foi possível desfazer a alteração."); }
@@ -179,12 +234,10 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
 
   return <main className="sala">
     <a className="pular" href="#sala-conteudo">Pular para o conteúdo</a>
-    <aside className="sala-lateral">
+    <aside className={"sala-lateral"+(compacto?" compacto":"")}>
       <div className="sala-marca"><Marca/><span>backstage</span></div>
       <nav className="sala-navegacao" aria-label="Navegação Backstage">
-        <button type="button" aria-current={aba === "inicio" ? "page" : undefined} onClick={() => navegar("inicio")}><Home size={20}/><span>Minha sala</span></button>
-        <button type="button" aria-current={aba === "salvos" ? "page" : undefined} onClick={() => navegar("salvos")}><Bookmark size={20}/><span>Salvos</span>{salvos.length > 0 && <small>{salvos.length}</small>}</button>
-        <button type="button" aria-current={aba === "conta" ? "page" : undefined} onClick={() => navegar("conta")}><Settings2 size={21}/><span>Minha conta</span></button>
+        {abas.map(item=><button key={item.id} type="button" aria-current={aba===item.id?"page":undefined} onClick={()=>navegar(item.id)}><IconeKiwi tipo={item.icone} width="23" height="23"/><span>{item.nome}</span>{item.id==="salvos"&&salvos.length>0&&<small>{salvos.length}</small>}{item.id==="notificacoes"&&notificacoes.length>0&&<small>{notificacoes.length}</small>}</button>)}
       </nav>
       <div className="sala-lateral-base">
         <Link href="/"><ArrowLeft size={18}/> Voltar à Kiwi</Link>
@@ -195,9 +248,9 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
     <section className="sala-conteudo" id="sala-conteudo">
       <header className="sala-topo">
         <Link className="sala-voltar-mobile" href="/" aria-label="Voltar à Kiwi"><ArrowLeft size={22}/></Link>
-        <div className="sala-caminho">Backstage <ChevronRight size={15}/> <strong>{aba === "inicio" ? "Minha sala" : aba === "salvos" ? "Salvos" : "Minha conta"}</strong></div>
-        <button className="sala-conta-atalho" type="button" onClick={() => navegar("conta")} aria-label="Abrir minha conta">
-          <span className="sala-inicial">{primeiroNome ? Array.from(primeiroNome)[0].toUpperCase() : <UserRound size={20}/>}</span>
+        <div className="sala-caminho">Backstage <ChevronRight size={15}/> <strong>{abas.find(item=>item.id===aba)?.nome}</strong></div>
+        <ControleTema/><button className="sala-conta-atalho" type="button" onClick={() => navegar("conta")} aria-label="Abrir minha conta">
+          <span className="sala-inicial">{foto ? <img src={foto} alt="" referrerPolicy="no-referrer"/> : primeiroNome ? Array.from(primeiroNome)[0].toUpperCase() : <UserRound size={20}/>}</span>
           <span className="sala-nome">{perfil.displayName || "Minha conta"}</span>
           <ChevronRight size={17}/>
         </button>
@@ -231,7 +284,7 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
 
         {aba === "salvos" && <section className="sala-explorar">
           <div className="sala-titulo-pagina"><h1>Seus salvos<span>.</span></h1><p>{modoRemoto ? "Itens guardados na sua conta Kiwi." : "Itens guardados apenas neste navegador. Não são sincronizados com a sua conta."}</p></div>
-          {modoRemoto && !carregado ? <p role="status">Aguardando consulta dos salvos da conta.</p> : modulosSalvos.length ? <div className="sala-grade">{modulosSalvos.map(u => <CartaoUniverso key={u.id} universo={u} aoAlterar={salvou => alterarFavorito(u.id, salvou)} aoAlternarFavorito={alternarFavoritoDaConta} salvoControlado={modoRemoto ? salvos.includes(u.id) : undefined} bloqueado={bloqueadoRemoto}/>)}</div> :
+          {modoRemoto && !carregado ? <p role="status">Aguardando consulta dos salvos da conta.</p> : modulosSalvos.length ? <div className="sala-grade" ref={gradeSalvos}>{modulosSalvos.map(u => <CartaoUniverso key={u.id} universo={u} aoAlterar={salvou => alterarFavorito(u.id, salvou)} aoAlternarFavorito={alternarFavoritoDaConta} salvoControlado={modoRemoto ? salvos.includes(u.id) : undefined} bloqueado={bloqueadoRemoto}/>)}</div> :
             <div className="sala-vazio">
               <IconeKiwi tipo="collections" width="78" height="78"/>
               <h2>Ainda vazio.</h2><p>Salve seus universos favoritos enquanto explora a Kiwi.</p>
@@ -239,18 +292,25 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
             </div>}
         </section>}
 
+        {aba === "capsula" && <PainelCapsula uid={perfil.uid} online={online} itens={capsulas} carregando={consultando} erro={falhaCapsula} atualizar={()=>atualizarCapsula(v=>v+1)} alterou={()=>atualizarCapsula(v=>v+1)}/>}
+        {aba === "notificacoes" && <section><div className="sala-titulo-pagina"><h1>Notificações<span>.</span></h1></div>
+          {consultando&&<p role="status">Consultando novidades da sua cápsula…</p>}
+          {falhaCapsula&&<p className="sala-notificacao">Não foi possível consultar novidades da cápsula.</p>}
+          {!notificacoes.length&&!consultando&&<div className="sala-vazio"><IconeKiwi tipo="notificacoes" width="72"/><h2>Nenhuma novidade por aqui.</h2></div>}
+          <div className="lista-avisos">{notificacoes.map(a=><article key={a.id} className={"aviso-linha"+(saindo===a.id?" saindo":"")}><IconeKiwi tipo="notificacoes" width="32"/><p>{a.texto}</p><button className="botao-icone" aria-label="Dispensar notificação" onClick={()=>dispensar(a.id)}><IconeKiwi tipo="fechar" width="22"/></button></article>)}</div>
+        </section>}
         {aba === "conta" && <section aria-label="Configurações da conta">
           <div className="sala-titulo-pagina"><h1>Minha conta<span>.</span></h1><p>Gerencie suas informações e o acesso à Kiwi.</p></div>
           <div className="sala-configuracoes">
             <form className="sala-config-card" aria-busy={ocupado} onSubmit={enviarNome}>
-              <div className="sala-config-titulo"><UserRound size={23}/><h2>Perfil</h2></div>
+              <div className="sala-config-titulo"><span className="sala-inicial avatar-perfil">{foto?<img src={foto} alt="Foto de perfil" referrerPolicy="no-referrer"/>:<IconeKiwi tipo="perfil" width="36"/>}</span><h2>Perfil</h2></div>
               <label htmlFor="nome-perfil">Nome de exibição</label>
               <input id="nome-perfil" value={nome} onChange={e => setNome(e.target.value)} maxLength={80} disabled={ocupado} autoComplete="name"/>
               {!nomeValido && <p className="erro" role="alert">Informe um nome de exibição.</p>}
               <label htmlFor="email-perfil">E-mail</label>
               <input id="email-perfil" value={perfil.email ?? ""} readOnly type="email"/>
               <p className="sala-email-estado">{perfil.emailVerified ? <><Check size={17}/> E-mail confirmado</> : <><Mail size={17}/> Confirmação pendente</>}</p>
-              <button className="botao" type="submit" disabled={ocupado || !online || !nomeAlterado || !nomeValido} aria-describedby="motivo-perfil">{salvando ? <><LoaderCircle size={18} className="girar-auth"/> Salvando...</> : "Salvar perfil"}</button>
+              <button className={"botao"+(salvando?" botao-progresso":"")} type="submit" disabled={ocupado || !online || !nomeAlterado || !nomeValido} aria-describedby="motivo-perfil">{salvando ? <><LoaderCircle size={18} className="girar-auth"/> Salvando...</> : "Salvar perfil"}</button>
               <small id="motivo-perfil">{!online ? "Sem internet." : !nomeValido ? "Preencha o nome." : !nomeAlterado ? "Altere o nome para salvar." : ""}</small>
             </form>
 
@@ -261,7 +321,7 @@ export function PainelBackstage({ perfil, ocupado, online, feedback, aoSalvarNom
                 <p className="texto-legal">Sua senha é gerenciada pelo provedor de acesso.</p>}
               <button type="button" className="botao sair-sala" disabled={ocupado} onClick={aoSair}><LogOut size={18}/> Sair da conta</button>
             </div>
-            <div className="sala-config-card sala-ajuda"><div className="sala-config-titulo"><CircleHelp size={23}/><h2>Privacidade</h2></div><p>A identidade é gerenciada pelo Firebase. Os módulos privados da plataforma e a gestão completa dos dados ainda aguardam a integração do backend.</p><div className="sala-links"><Link href="/privacidade">Política de privacidade <ArrowUpRight size={16}/></Link><Link href="/termos">Termos de uso <ArrowUpRight size={16}/></Link></div></div>
+            <div className="sala-config-card sala-ajuda"><div className="sala-config-titulo"><CircleHelp size={23}/><h2>Privacidade</h2></div><p>A identidade é gerenciada pelo Firebase. Os salvos e as cápsulas da conta são protegidos pela API da Kiwi.</p><div className="sala-links"><Link href="/privacidade">Política de privacidade <ArrowUpRight size={16}/></Link><Link href="/termos">Termos de uso <ArrowUpRight size={16}/></Link></div></div>
           </div>
         </section>}
       </div>

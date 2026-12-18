@@ -14,3 +14,6 @@ GRANT SELECT, INSERT, DELETE ON public.favoritos_universos TO kiwi_runtime;
 GRANT INSERT (uid_firebase, usuario_id, acao, recurso, resultado, detalhe) ON public.auditoria_seguranca TO kiwi_runtime;
 GRANT SELECT ON public.flyway_schema_history TO kiwi_runtime;
 -- Nenhuma concessao de administracao ou escrita em publicacoes ainda inativas.
+
+-- A role pode inserir/ler/excluir capsulas, mas nunca editar seu prazo de abertura.
+GRANT SELECT, INSERT, DELETE ON public.capsulas_tempo TO kiwi_runtime;

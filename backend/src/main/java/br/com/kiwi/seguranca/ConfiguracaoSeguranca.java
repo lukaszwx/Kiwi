@@ -29,7 +29,7 @@ public class ConfiguracaoSeguranca {
     ) {
         var configuracao = new CorsConfiguration();
         configuracao.setAllowedOrigins(List.of(origem));
-        configuracao.setAllowedMethods(List.of("GET", "PUT", "DELETE", "OPTIONS"));
+        configuracao.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuracao.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuracao.setAllowCredentials(false);
         configuracao.setMaxAge(3600L);
@@ -48,7 +48,7 @@ public class ConfiguracaoSeguranca {
         var conversor = new JwtAuthenticationConverter();
         conversor.setJwtGrantedAuthoritiesConverter(token -> List.of());
         return http
-            .securityMatcher("/api/v1/favoritos", "/api/v1/favoritos/**")
+            .securityMatcher("/api/v1/favoritos", "/api/v1/favoritos/**", "/api/v1/capsulas", "/api/v1/capsulas/**")
             .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .httpBasic(AbstractHttpConfigurer::disable)
             .formLogin(AbstractHttpConfigurer::disable)

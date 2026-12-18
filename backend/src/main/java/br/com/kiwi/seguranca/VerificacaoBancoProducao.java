@@ -25,7 +25,7 @@ public class VerificacaoBancoProducao implements InitializingBean {
                     WHERE rolname = 'neon_superuser' AND pg_has_role(current_user, oid, 'MEMBER'))
                 OR EXISTS (SELECT 1 FROM pg_tables
                     WHERE schemaname = 'public'
-                    AND tablename IN ('usuarios', 'publicacoes', 'favoritos', 'favoritos_universos', 'auditoria_seguranca', 'flyway_schema_history')
+                    AND tablename IN ('usuarios', 'publicacoes', 'favoritos', 'favoritos_universos', 'auditoria_seguranca', 'capsulas_tempo', 'flyway_schema_history')
                     AND pg_has_role(current_user, tableowner, 'USAGE'))
             FROM pg_roles WHERE rolname = current_user
             """, Boolean.class);
@@ -34,10 +34,10 @@ public class VerificacaoBancoProducao implements InitializingBean {
         }
         Integer migracoes = consultas.queryForObject("""
             SELECT COUNT(DISTINCT version) FROM public.flyway_schema_history
-            WHERE success AND version IN ('1', '2', '3')
+            WHERE success AND version IN ('1', '2', '3', '4')
             """, Integer.class);
-        if (!Integer.valueOf(3).equals(migracoes)) {
-            throw new IllegalStateException("Execute as migracoes V1, V2 e V3 antes da API");
+        if (!Integer.valueOf(4).equals(migracoes)) {
+            throw new IllegalStateException("Execute as migracoes V1, V2, V3 e V4 antes da API");
         }
     }
 }
