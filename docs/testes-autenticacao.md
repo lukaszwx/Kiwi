@@ -9,4 +9,6 @@ Verificações locais executadas com TypeScript, build de produção Next.js e C
 
 Para repetir: `npm run verificar`, `npm run build`, `npm run test:e2e` no frontend, com o browser Playwright instalado (ou `CHROMIUM_CAMINHO` apontando para Chromium compatível). Os testes de identidade exigem configuração web válida durante o build, mas não precisam de uma conta real.
 
-Pendências: confirmar os métodos de login habilitados, senha mínima imposta pelo provedor, domínio autorizado, cadastro real com e-mail de teste, recuperação, Google, confirmação de endereço, saída e proteção contra abuso. O Java ainda bloqueia todas as rotas privadas; sua validação de token e autorização serão implementadas e testadas separadamente. A prévia não está pronta para o lançamento público.
+Em teste adicional, o responsável confirmou os métodos e-mail/senha e Google habilitados; a consulta à configuração pública confirmou o domínio da Vercel. Cadastro e login reais por e-mail/senha passaram usando uma conta temporária de domínio reservado, sem envio de e-mail; a conta foi excluída em seguida. O token real foi aceito pelo Java. Consulte [testes do backend](testes-backend.md).
+
+Pendências: verificar política de senha no console, recuperação e confirmação de e-mail reais, acesso com Google, saída em navegador, revogação de tokens, autorização de negócio e proteção contra abuso. O Java libera somente identidade autenticada; os demais módulos privados continuam fechados. O backend não está implantado. A prévia não está pronta para o lançamento público.

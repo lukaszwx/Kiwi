@@ -12,8 +12,10 @@
 - [x] Design system preliminar e ícones vetoriais
 - [x] Home e navegação responsivas
 - [x] Backstage visual e integração do SDK de identidade Firebase (teste com respostas simuladas)
-- [ ] Habilitar provedores no console e testar conta real controlada
-- [ ] Validação de tokens e autorização no Java
+- [x] Habilitar provedores no console e testar login real controlado por e-mail/senha
+- [x] Verificação criptográfica de ID tokens no Java; testes locais e com token Firebase real
+- [ ] Testar Google, confirmação e recuperação de e-mail em navegador real
+- [ ] Revogação de tokens, autorização por recurso, proteção contra abuso e implantação do backend
 - [x] Três ferramentas de cor locais
 - [x] API de saúde e migração inicial
 - [ ] Integração e revisão visual em dispositivos reais

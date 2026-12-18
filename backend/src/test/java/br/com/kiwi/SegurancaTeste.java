@@ -2,6 +2,7 @@ package br.com.kiwi;
 
 import br.com.kiwi.compartilhado.SaudeControlador;
 import br.com.kiwi.seguranca.ConfiguracaoSeguranca;
+import br.com.kiwi.seguranca.ConfiguracaoFirebase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -19,7 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(value = SaudeControlador.class, excludeAutoConfiguration = UserDetailsServiceAutoConfiguration.class)
-@Import(ConfiguracaoSeguranca.class)
+@Import({ConfiguracaoSeguranca.class, ConfiguracaoFirebase.class})
 class SegurancaTeste {
     @Autowired MockMvc cliente;
 

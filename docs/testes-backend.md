@@ -24,7 +24,8 @@ JDK Temurin 21.0.13.1, Spring Boot 3.5.8, PostgreSQL 17.12.
 |---|---:|---:|---:|---:|
 | Segurança HTTP (MockMvc) | 26 | 0 | 0 | 0 |
 | Integração Spring Boot, PostgreSQL e Flyway | 14 | 0 | 0 | 0 |
-| Total | 40 | 0 | 0 | 0 |
+| Identidade Firebase (RSA, JWKS local e HTTP MockMvc) | 36 | 0 | 0 | 0 |
+| Total | 76 | 0 | 0 | 0 |
 
 Maven clean verify: BUILD SUCCESS. JAR executável empacotado.
 
@@ -52,11 +53,25 @@ protegido por senha aleatória e autenticação SCRAM. Verificado por requisiç�
 - Nenhum usuário/senha padrão gerado.
 - Dependências exclusivas de teste ausentes do JAR de produção.
 
+## Teste adicional de identidade com o Firebase real
+
+O Java empacotado foi inicializado em loopback com PostgreSQL temporário protegido por SCRAM. O teste usou um cadastro temporário em domínio reservado, senha aleatória, sem envio de e-mail, sem dados pessoais e sem chave administrativa. Após o teste, a conta foi excluída com sucesso.
+
+| Verificação | Resultado |
+|---|---|
+| Cadastro por e-mail/senha no Firebase | Aprovado |
+| Login por e-mail/senha no Firebase | Aprovado |
+| Java: identidade sem token | HTTP 401 |
+| Java: token com assinatura real do Firebase | HTTP 200; UID igual ao emitido e e-mail não verificado |
+| Java: assinatura adulterada | HTTP 401 |
+| Java: rota administrativa com token legítimo | HTTP 403 |
+| Remoção da conta temporária | Aprovada |
+
+Os testes unitários/de integração da identidade também exercitam assinaturas RSA locais (sem depender de rede externa), emissor, audiência, UID, kid, alg, expiração, emissão e tempo de autenticação, provedor permitido, tenant, tipo de email_verified, e rejeição de tokens em query/cookie, usuários de sessão, escritas e acesso a outros módulos. Nenhuma chave de teste privada é armazenada no Git.
+
 ## Limites
 
-A aprovação cobre a base existente, não funcionalidades futuras. Autenticação Firebase,
-autorização granular e por proprietário, perfis, rate limiting, Storage, CORS e
-auditoria serão testados quando implementados. O Neon e o Railway reais ainda não foram
+A aprovação cobre a base existente, não funcionalidades futuras. A validação de assinatura e claims do Firebase não consulta revogação/desativação da conta em tempo real; um token válido pode continuar aceito até expirar. Revogação, autenticação real com Google, confirmação/recuperação de e-mail, autorização granular e por proprietário, perfis, rate limiting, Storage, CORS e auditoria serão testados quando implementados. O Neon e o Railway reais ainda não foram
 configurados; o PostgreSQL de teste não é um teste de configuração de produção.
 A imagem Docker foi preparada para rodar a compilação e testes como usuário
 sem privilégios, mas Docker não estava disponível no ambiente para verificar o build.

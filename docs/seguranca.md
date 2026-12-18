@@ -16,10 +16,10 @@
 Revisar a política de privacidade, termos, cookies/consentimento quando necessário, coleta mínima, embeds, analytics, direitos autorais e identificação do responsável. Política de reembolso quando houver vendas. Acessibilidade e revisão jurídica conforme o escopo real.
 
 ## Estado atual
-Spring Security nega qualquer rota que não seja GET /api/v1/saude. Nenhuma gravação é oferecida pelo backend. O Backstage envia dados diretamente ao Firebase Authentication, apenas para testes de identidade. Validação de tokens no Java, mecanismo de autorização, políticas de storage, CORS, rate limiting e auditoria continuam pendentes. Nenhum perfil no navegador confere acesso às rotas privadas. Não use esta base como atestado de segurança de produção.
+Spring Security permite GET /api/v1/saude publicamente e GET /api/v1/identidade exclusivamente com ID token Firebase válido. A verificação usa RS256, chaves públicas oficiais e claims validados no servidor, sem chave administrativa. Nenhuma gravação é oferecida pelo backend. O Backstage envia dados diretamente ao Firebase Authentication, apenas para testes de identidade. A validação criptográfica não verifica a revogação ou desativação da conta em tempo real: antes de operações sensíveis será necessário integrar a verificação administrativa (ADC/credencial gerenciada), além de autorização por recurso. Políticas de storage, CORS, rate limiting e auditoria continuam pendentes. Nenhum perfil no navegador confere acesso às rotas privadas. Não use esta base como atestado de segurança de produção.
 
 ## Configuração do Firebase Authentication (prévia)
-- No console, habilitar e-mail/senha, opcionalmente Google, e autorizar apenas domínios usados nos testes.
+- E-mail/senha e Google habilitados conforme confirmação do responsável. O domínio da Vercel foi conferido no retorno público da configuração Firebase. Autorizar apenas domínios usados nos testes.
 - Ativar proteção contra enumeração de e-mail e definir política de senha obrigatória com comprimento mínimo de 12 caracteres (o frontend sozinho não garante a política).
 - Não habilitar Firestore ou Storage até preparar suas regras. Não publicar chaves de conta de serviço.
 - Validar cadastro, confirmação de e-mail, redefinição de senha, acesso com Google e saída com contas de teste antes do lançamento.

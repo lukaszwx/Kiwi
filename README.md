@@ -8,8 +8,8 @@ Marca independente de cultura, arte, música, design e tecnologia.
 - Página inicial cinematográfica, responsiva, navegação, busca de módulos e Backstage.
 - Três ferramentas locais: paleta, contraste e gradiente.
 - Backend Java 21, Spring Boot, Spring Security, PostgreSQL e Flyway.
-- A API expõe somente uma rota pública de saúde. Demais rotas estão fechadas.
-- Backstage usa Firebase Auth para a fase de testes de conta; curadoria musical e painel administrativo ainda não são serviços completos. O acesso privado pelo Java continua bloqueado.
+- A API expõe uma rota pública de saúde e uma rota de identidade que exige ID token Firebase. Demais rotas estão fechadas.
+- Backstage usa Firebase Auth para a fase de testes de conta; curadoria musical e painel administrativo ainda não são serviços completos. O Java verifica ID tokens na rota de identidade; módulos de usuário e administração continuam bloqueados.
 - Todas as senhas e credenciais reais devem ficar fora do Git.
 
 ## Executar o frontend
@@ -28,7 +28,7 @@ Abra http://localhost:3000. Use `npm run verificar` para verificar TypeScript e 
 Requisitos: JDK 21, Maven, Docker (opcional para o PostgreSQL local).
 
 Defina `BANCO_SENHA` no ambiente com uma senha forte e execute `docker compose up -d` na raiz.
-Configure as variáveis BANCO_URL, BANCO_USUARIO e BANCO_SENHA conforme o ambiente; consulte `.env.example`.
+Configure as variáveis BANCO_URL, BANCO_USUARIO e BANCO_SENHA conforme o ambiente; consulte `.env.example`. Configure também FIREBASE_PROJETO_ID com o identificador do projeto de autenticação. Sem ele, a rota de identidade nega todos os tokens.
 Não use credenciais locais em produção. Para Neon, configure a URL JDBC com TLS conforme o provedor.
 
 ```sh
@@ -39,7 +39,7 @@ mvn spring-boot:run
 
 A suíte usa um PostgreSQL 17 temporário, sem Docker ou credenciais de produção. Execute os testes com o JDK 21 completo e um usuário sem privilégios de administrador do sistema.
 
-A rota `GET /api/v1/saude` verifica se a API está respondendo. A conexão a uma instância PostgreSQL é necessária para iniciar a aplicação completa.
+A rota `GET /api/v1/saude` verifica se a API está respondendo. `GET /api/v1/identidade` valida o ID token recebido no cabeçalho Authorization Bearer e retorna somente UID e estado da verificação de e-mail. Não confere papel ou autorização para outros recursos. A conexão a uma instância PostgreSQL é necessária para iniciar a aplicação completa.
 
 ## Documentação
 
@@ -52,7 +52,7 @@ A rota `GET /api/v1/saude` verifica se a API está respondendo. A conexão a uma
 
 ## Publicação
 
-Frontend: projeto Vercel com diretório raiz `frontend`. Backend: serviço Java separado (Railway como candidato), variáveis secretas configuradas no provedor. A autenticação nesta prévia é exclusiva para testes de identidade; não libere funções privadas nem abra o lançamento público antes da validação de tokens, revisão de autorização e políticas definitivas.
+Frontend: projeto Vercel com diretório raiz `frontend`. Backend: serviço Java separado (Railway como candidato), variáveis secretas configuradas no provedor. A autenticação nesta prévia é exclusiva para testes de identidade; não libere funções privadas nem abra o lançamento público antes dos testes de revogação, autorização granular, proteção contra abuso e revisão das políticas definitivas.
 
 ## Idioma do código
 
