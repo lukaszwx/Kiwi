@@ -30,6 +30,10 @@
   - ⚠️ Pendente funcional: MFA administrativo, auditoria administrativa completa, autorização por proprietário/papel e testes de revogação em staging.
 - [x] Três ferramentas de cor locais
 - [x] API de saúde e migração inicial
+- [x] Dock móvel refinado em 19/12/2026
+  - ✅ Cápsula de 76 px, Início central, recolhimento dos itens externos, glassmorphism, toque e acessibilidade.
+  - ✅ Rolar rápido/lento, retorno ao topo, busca, menu e toque prolongado validados em Playwright.
+  - ⚠️ Revisão em Android, iOS e dispositivos físicos reais ainda pendente.
 - [ ] Integração e revisão visual em dispositivos reais
 
 ## Backlog

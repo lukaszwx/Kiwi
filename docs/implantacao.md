@@ -51,6 +51,14 @@ Em 18/12/2026, a API Java foi implantada no Railway, no ambiente staging, e a pr
 
 A experiência completa de login e favoritos no navegador do proprietário deve ser validada no domínio oficial. O ambiente ainda é uma prévia: não abrir módulos administrativos ou realizar lançamento público sem revisar políticas, observabilidade e permissões por recurso. O código de infraestrutura permanece na branch de implantação até integrar ao main de forma revisada.
 
+## Atualização do frontend (19/12/2026)
+
+- O `main` do GitHub recebeu o commit `52eeca99b435254acbc086c3644b3fd001ffe9ac`, que refina o dock móvel.
+- O ambiente local confirmou frontend em `http://localhost:3000`, TypeScript, build de produção e os testes de navegação.
+- A suíte E2E completa no modo remoto passou com 17 testes e 1 teste específico de salvos locais ignorado.
+- O dock compacto usa cápsula de 76 px, Início central, recolhimento dos itens externos por transform/opacidade, atraso de 350 ms, expansão no topo, safe area, ARIA e `prefers-reduced-motion`.
+- O deploy automático da Vercel foi iniciado pela atualização do `main`; o status final do deployment deve ser confirmado no painel da Vercel antes de declarar publicação concluída.
+
 ## Validação das cápsulas (19/12/2026)
 
 - Deploy da migração `3540abb1-e41c-4f5e-9106-5ff64c0176dd`: build aprovado com 97 testes, zero falhas e zero erros; Flyway aplicou a V4 e deixou o schema em versão 4.

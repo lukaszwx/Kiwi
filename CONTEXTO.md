@@ -84,7 +84,11 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - Backstage com áreas de início, salvos e conta.
 - Três ferramentas locais de cor: paleta, contraste e gradiente.
 - Tema claro/escuro persistido localmente e parte das microinterações da v0.2 implementadas no código.
-- Navegação móvel/dock, busca e menu expansíveis, barra de progresso e transições foram trabalhados na evolução visual; revisar no navegador antes de marcar como validados em todos os dispositivos.
+- Navegação móvel/dock, busca e menu expansíveis, barra de progresso e transições foram trabalhados na evolução visual.
+- Em 19/12/2026, o dock móvel foi refinado no commit `52eeca99b435254acbc086c3644b3fd001ffe9ac`: compactação real em cápsula de 76 px, Início centralizado, itens externos recolhidos com transform/opacidade, curva `cubic-bezier(.22,1,.36,1)`, blur/sombra verde, toque 0.92, atraso de 350 ms e expansão imediata no topo.
+- Os itens invisíveis no estado compacto recebem `aria-hidden`, `tabIndex=-1` e `pointer-events:none`; o painel de busca, o menu e o toque prolongado continuam preservados.
+- Validação local do dock: TypeScript, build e 3 testes focados aprovados. A suíte E2E completa no modo remoto passou com 17 testes e 1 teste específico de salvos locais ignorado.
+- A revisão em dispositivos físicos reais continua pendente; os testes atuais usam navegador headless em viewport móvel.
 
 ### Identidade e conta
 - Firebase Authentication integrado ao frontend.
@@ -208,7 +212,7 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 ### P4 — Experiência e lançamento
 - [ ] Finalizar gestos cinematográficos e transições sem prejudicar acessibilidade.
 - [ ] Respeitar `prefers-reduced-motion`, teclado, foco e leitores de tela.
-- [ ] Validar em Android, iOS, desktop e navegadores reais.
+- [ ] Validar em Android, iOS, desktop e navegadores reais; o dock móvel foi validado em viewport headless, mas não em dispositivos físicos.
 - [ ] Revisar performance, responsividade, estados de erro e conexão lenta.
 - [ ] Completar Discover, Radio, Collections e Tools conforme escopo.
 - [ ] Revisar privacidade, termos, direitos autorais e LGPD antes de lançamento público.
