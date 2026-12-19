@@ -41,8 +41,8 @@ A credencial Firebase deve pertencer a uma conta de serviço dedicada com soment
 
 Em 18/12/2026, a API Java foi implantada no Railway, no ambiente staging, e a prévia pública passou a usar seus favoritos autenticados. O domínio oficial do frontend permanece https://kiwi-seven-mu.vercel.app. O endereço HTTPS técnico da API é https://kiwi-api-staging.up.railway.app; somente a API, não a tarefa de migração, possui domínio. A configuração de produção da Vercel contém apenas a URL pública da API, sem credenciais administrativas.
 
-- Railway: projeto Kiwi, serviços kiwi-api e kiwi-migracoes. API e migração fixadas no commit `e97af9d44cea1777ab870362b47f5a158ee67b9b` da branch de implantação.
-- Neon: PostgreSQL 17 dedicado; branch staging e role kiwi_runtime sem privilégios administrativos. As migrações V1–V3 foram confirmadas e as concessões restritas verificadas por consultas ao catálogo.
+- Railway: projeto Kiwi, serviços kiwi-api e kiwi-migracoes. O deploy histórico anterior usava o commit `e97af9d44cea1777ab870362b47f5a158ee67b9b`; em 19/12/2026, API e tarefa de migração receberam o commit específico `c4e3ad198e9c0528b6098a85c7b1d048c4afa4ab`.
+- Neon: PostgreSQL 17 dedicado; branch staging e role kiwi_runtime sem privilégios administrativos. As migrações V1–V4 foram confirmadas e as concessões restritas verificadas por consultas ao catálogo.
 - Firebase: conta de serviço kiwi-backend dedicada; proprietário confirmou o papel Firebase Authentication Viewer. JSON fornecido no Railway, não no GitHub ou na Vercel.
 - Smoke test hospedado: os quatro verificadores do Railway passaram (3e729820-fbbd-4015-96d2-c8b85c80d854, 4ed0f2a9-97aa-4f4b-992f-59f7a4076985, 77297feb-4e3b-408c-8df7-57026f5d3dbd, 98c8d477-a617-4961-90f7-ac88ae42b31d). Saúde/prontidão, 401 sem token e com token inválido, CORS, identidade real, isolamento por UID, PUT idempotente, DELETE, 403 administrativo, rejeição de token de conta temporária excluída e limite de 60 consultas por conta com 429 foram comprovados. Teste específico de desativação de conta sem exclusão ainda pendente.
 - Restauração: Neon criou a branch isolada teste-restauracao a partir do LSN `0/1B71E00`. Consultas confirmaram as três migrações, 70 registros de auditoria e zero favoritos, tal como no ponto de recuperação. A janela de histórico configurada é de seis horas; a branch foi mantida para inspeção e deve ser removida posteriormente mediante autorização.
@@ -50,6 +50,17 @@ Em 18/12/2026, a API Java foi implantada no Railway, no ambiente staging, e a pr
 - Custos: Railway em trial, sem plano pago contratado; Neon Free. O backend pode adormecer por inatividade, portanto não há garantia de disponibilidade contínua ou latência de primeira chamada. A janela de recuperação gratuita também é limitada.
 
 A experiência completa de login e favoritos no navegador do proprietário deve ser validada no domínio oficial. O ambiente ainda é uma prévia: não abrir módulos administrativos ou realizar lançamento público sem revisar políticas, observabilidade e permissões por recurso. O código de infraestrutura permanece na branch de implantação até integrar ao main de forma revisada.
+
+## Validação das cápsulas (19/12/2026)
+
+- Deploy da migração `3540abb1-e41c-4f5e-9106-5ff64c0176dd`: build aprovado com 97 testes, zero falhas e zero erros; Flyway aplicou a V4 e deixou o schema em versão 4.
+- Deploy da API `2166ffb4-cace-458e-ac23-b2af9e7eb3a6`: status SUCCESS, commit `c4e3ad198e9c0528b6098a85c7b1d048c4afa4ab`.
+- `KIWI_CAPSULA_CHAVE` está no serviço da API e decodifica para 32 bytes; o responsável confirmou backup seguro.
+- O script `permissoes-runtime.sql` foi aplicado com as credenciais do migrador. `kiwi_runtime` possui SELECT, INSERT e DELETE em `capsulas_tempo`, sem UPDATE ou TRUNCATE, e permanece sem privilégios administrativos.
+- Prontidão e saúde responderam HTTP 200; a rota de cápsulas sem token respondeu HTTP 401.
+- Smoke test real com duas contas temporárias: autenticação, selagem, listagem, isolamento entre UIDs, conflito da segunda cápsula, não abertura antes do prazo e exclusão aprovados. As contas foram removidas ao final.
+- Os logs do deploy atual não registraram tokens, senhas, chave, ciphertext ou conteúdo privado de teste.
+- Pendências: abrir após prazo em teste controlado, comportamento sem chave, revogação/desativação real, auditoria/rate limiting específicos, CORS completo e plano de rollback.
 
 
 ## Validação de preparação (18/12/2026)

@@ -144,12 +144,16 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - A migração precisa ser aplicada pela tarefa de migração com credenciais próprias; depois, reaplicar/verificar os grants de runtime.
 - **Não marcar V4 como aplicada no banco hospedado sem consultar Flyway no Neon/staging.** A existência do arquivo no Git não comprova aplicação.
 
-### Situação externa relatada em 18/12/2026
-- O responsável informou que criou e implantou no Railway a variável `KIWI_CAPSULA_CHAVE` depois de gerar a chave.
-- Não registrar o valor da chave em documentação, GitHub, issue, chat ou saída de terminal.
-- Ainda é necessário confirmar que a chave corresponde ao formato esperado (32 bytes em Base64), que foi configurada no serviço correto da API e que há backup seguro.
-- Ainda é necessário confirmar a aplicação da V4 no banco de staging, o redeploy da API com o código que contém cápsulas e a execução de testes reais de selar/listar/abrir/excluir.
-- Até essas verificações, considerar a funcionalidade implementada no código, mas não comprovadamente operacional no ambiente hospedado.
+### Situação validada em 19/12/2026
+- `KIWI_CAPSULA_CHAVE` está configurada no serviço `kiwi-api`, não na tarefa de migração nem na Vercel. A variável decodifica para exatamente 32 bytes.
+- O responsável confirmou o backup seguro da chave. Não registrar o valor da chave em documentação, GitHub, issue, chat ou saída de terminal.
+- A tarefa `kiwi-migracoes` foi implantada com o commit `c4e3ad198e9c0528b6098a85c7b1d048c4afa4ab`; os logs confirmaram a aplicação da V4 e o schema em versão 4.
+- O script `permissoes-runtime.sql` foi aplicado com as credenciais do migrador. Os grants de `kiwi_runtime` para `capsulas_tempo` foram confirmados: SELECT, INSERT e DELETE, sem UPDATE ou TRUNCATE; a role permanece sem privilégios administrativos.
+- O serviço `kiwi-api` foi implantado com o mesmo commit e iniciou com sucesso. Prontidão e saúde responderam HTTP 200; a rota de cápsulas sem token respondeu HTTP 401.
+- O smoke test real criou duas contas temporárias, confirmou autenticação, selagem, listagem, isolamento entre UIDs, conflito da segunda cápsula, não abertura antes do prazo e exclusão. As contas temporárias foram removidas ao final.
+- A suíte local completa passou com 97 testes, zero falhas e zero erros usando JDK 25.
+- Os logs do deploy atual não registraram tokens, senhas, chave, ciphertext ou conteúdo privado de teste.
+- Ainda faltam: documentar recuperação/rotação da chave, abrir após prazo em teste controlado, comportamento sem chave, revogação/desativação real, auditoria/rate limiting específicos, CORS completo e plano de rollback.
 
 ## 7. Estado das notificações e uploads
 
@@ -166,22 +170,24 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 ## 8. Pendências priorizadas
 
 ### P0 — Retomar e validar o que já foi escrito
-- [ ] Verificar branch/commit atual do GitHub e comparar com o commit efetivamente implantado no Railway.
-- [ ] Conferir variáveis do Railway sem revelar seus valores; confirmar `KIWI_CAPSULA_CHAVE` no serviço da API, não na tarefa de migração nem na Vercel.
-- [ ] Confirmar que a chave decodifica para 32 bytes; não imprimir a chave nem o conteúdo decodificado.
-- [ ] Confirmar backup seguro da chave e documentar procedimento de recuperação/rotação.
-- [ ] Consultar `flyway_schema_history` no banco de staging e confirmar se V4 foi aplicada.
-- [ ] Se V4 não estiver aplicada, executar a tarefa de migração com usuário de migração; não rodar SQL manualmente nem habilitar a API antes disso.
-- [ ] Reaplicar/verificar privilégios mínimos da role `kiwi_runtime`.
-- [ ] Fazer deploy controlado da API com o código de cápsulas, se o serviço ainda estiver no commit antigo.
-- [ ] Validar com contas de teste: autenticação, selar, listar, não abrir antes do prazo, abrir após prazo em teste controlado, isolamento entre UIDs, conflito de segunda cápsula na mesma edição, exclusão e comportamento sem chave.
-- [ ] Conferir logs sem expor conteúdo, tokens, ciphertext ou segredos.
+- [x] Verificar branch/commit atual do GitHub e comparar com o commit efetivamente implantado no Railway.
+- [x] Conferir variáveis do Railway sem revelar seus valores; confirmar `KIWI_CAPSULA_CHAVE` no serviço da API, não na tarefa de migração nem na Vercel.
+- [x] Confirmar que a chave decodifica para 32 bytes; não imprimir a chave nem o conteúdo decodificado.
+- [x] Confirmar backup seguro da chave.
+- [ ] Documentar procedimento de recuperação/rotação da chave.
+- [x] Consultar `flyway_schema_history` no banco de staging e confirmar se V4 foi aplicada.
+- [x] Executar a tarefa de migração com usuário de migração e aplicar V4.
+- [x] Reaplicar/verificar privilégios mínimos da role `kiwi_runtime`.
+- [x] Fazer deploy controlado da API com o código de cápsulas no commit atual.
+- [x] Validar com contas de teste: autenticação, selar, listar, não abrir antes do prazo, isolamento entre UIDs, conflito da segunda cápsula na mesma edição e exclusão.
+- [ ] Validar abrir após prazo em teste controlado e comportamento sem chave.
+- [x] Conferir logs sem expor conteúdo, tokens, ciphertext ou segredos.
 
 ### P1 — Segurança e confiabilidade
 - [ ] Validar revogação/desativação de conta com Firebase Admin/ADC em staging.
 - [ ] Confirmar rate limiting e auditoria para cápsulas, inclusive tentativas negadas.
 - [ ] Completar autorização por recurso e MFA administrativo antes de qualquer área administrativa.
-- [ ] Separar roles de migração/runtime e testar grants após V4.
+- [x] Separar roles de migração/runtime e testar grants após V4.
 - [ ] Configurar/confirmar backups, restauração, observabilidade e rollback.
 - [ ] Revisar CORS, HTTPS, CSP, limites de requisição e falha fechada.
 

@@ -61,12 +61,12 @@ Frontend: projeto Vercel com diretório raiz `frontend`. Backend: serviço Docke
 ## Pendências antes da implantação
 
 - Fornecer credencial administrativa Firebase real via ADC e habilitar `FIREBASE_ADMIN_REVOGACAO=true`.
-- Implantar PostgreSQL com URL TLS e executar as migrações V1, V2 e V3 em staging.
+- Concluir o teste controlado de abertura após o prazo.
 - Definir uma origem HTTPS real em `KIWI_FRONTEND_ORIGEM` e testar CORS.
 - Executar o build Docker em ambiente com Docker disponível.
-- Testar revogação, desativação, rate limiting, auditoria e falha fechada em staging.
+- Testar revogação, desativação, comportamento sem chave, rate limiting, auditoria e falha fechada em staging.
 - Completar autorização por proprietário/papel dos módulos privados e MFA administrativo.
-- Configurar Neon/Railway, secrets, backups/restauração, observabilidade e smoke test HTTPS.
+- Confirmar backups/restauração, observabilidade, rollback e smoke test HTTPS.
 
 ## Idioma do código
 
