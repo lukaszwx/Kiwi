@@ -63,18 +63,66 @@ test("Dock mobile flutua, abre busca e recolhe na rolagem", async ({page}) => {
   await page.getByRole("textbox",{name:"Buscar universos"}).fill("tools");
   await expect(page.locator(".dock-resultados").getByText("Tools",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Fechar busca"}).click();
-  await page.evaluate(()=>window.scrollTo({top:500,behavior:"instant"}));
+  await page.evaluate(()=>window.scrollTo({top:550,behavior:"instant"}));
   await page.waitForFunction(()=>document.querySelector(".dock-movel")?.classList.contains("compacto"));
-  const transformCompacto = await page.evaluate(()=>Array.from(document.querySelectorAll(".dock-botoes svg")).map(svg=>{
-    const matriz = new DOMMatrix(getComputedStyle(svg).transform);
-    return {escala:matriz.a, deslocamento:matriz.e};
+  const caixaDock = await page.locator(".dock-movel").boundingBox();
+  const caixaInicio = await page.locator(".dock-inicio").boundingBox();
+  expect(caixaDock?.width).toBe(76);
+  expect(caixaInicio && caixaDock).toBeTruthy();
+  expect(caixaInicio!.x + caixaInicio!.width/2).toBeCloseTo(caixaDock!.x + caixaDock!.width/2,0);
+  const estadoCompacto = await page.evaluate(()=>Array.from(document.querySelectorAll(".dock-botoes>a,.dock-botoes>button")).map(item=>{
+    const estilo = getComputedStyle(item);
+    const matriz = new DOMMatrix(estilo.transform);
+    return {deslocamento:matriz.e, opacidade:Number(estilo.opacity)};
   }));
-  transformCompacto.forEach((transform,index)=>expect(transform.escala).toBeCloseTo(index === 2 ? .86 : .72));
-  expect(transformCompacto[0].deslocamento).toBeGreaterThan(0);
-  expect(transformCompacto[1].deslocamento).toBeGreaterThan(0);
-  expect(transformCompacto[2].deslocamento).toBe(0);
-  expect(transformCompacto[3].deslocamento).toBeLessThan(0);
-  expect(transformCompacto[4].deslocamento).toBeLessThan(0);
-  await expect(page.locator(".dock-movel")).not.toHaveClass(/compacto/,{timeout:1000});
+  expect(estadoCompacto[0].deslocamento).toBeGreaterThan(0);
+  expect(estadoCompacto[1].deslocamento).toBeGreaterThan(0);
+  expect(estadoCompacto[2].deslocamento).toBe(0);
+  expect(estadoCompacto[3].deslocamento).toBeLessThan(0);
+  expect(estadoCompacto[4].deslocamento).toBeLessThan(0);
+  estadoCompacto.forEach((item,index)=>expect(item.opacidade).toBe(index === 2 ? 1 : 0));
+  const interacoes = await page.evaluate(()=>Array.from(document.querySelectorAll(".dock-botoes>a,.dock-botoes>button")).map(item=>({
+    pointerEvents:getComputedStyle(item).pointerEvents,
+    ariaHidden:item.getAttribute("aria-hidden"),
+    tabIndex:item instanceof HTMLElement ? item.tabIndex : -1
+  })));
+  interacoes.forEach((item,index)=>{
+    expect(item.pointerEvents).toBe(index === 2 ? "auto" : "none");
+    expect(item.ariaHidden).toBe(index === 2 ? null : "true");
+    expect(item.tabIndex).toBe(index === 2 ? 0 : -1);
+  });
+  await page.waitForTimeout(200);
+  await expect(page.locator(".dock-movel")).toHaveClass(/compacto/);
+  await expect(page.locator(".dock-movel")).not.toHaveClass(/compacto/,{timeout:500});
+  await page.evaluate(()=>window.scrollTo({top:500,behavior:"instant"}));
+  await page.waitForFunction(()=>window.scrollY>=400);
+  await page.waitForFunction(()=>document.querySelector(".dock-movel")?.classList.contains("compacto"));
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+  await page.waitForFunction(()=>window.scrollY===0);
+  await page.evaluate(()=>window.dispatchEvent(new Event("scroll")));
+  await expect(page.locator(".dock-movel")).not.toHaveClass(/compacto/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
+
+test("Dock mobile compacta em rolagem lenta", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await page.evaluate(()=>window.scrollTo({top:120,behavior:"instant"}));
+  await page.waitForTimeout(100);
+  await page.evaluate(()=>window.scrollTo({top:240,behavior:"instant"}));
+  await page.waitForTimeout(100);
+  await page.evaluate(()=>window.scrollTo({top:360,behavior:"instant"}));
+  await expect(page.locator(".dock-movel")).toHaveClass(/compacto/);
+  await expect(page.locator(".dock-movel")).not.toHaveClass(/compacto/,{timeout:500});
+});
+
+test("Dock mobile preserva toque prolongado no menu", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  const menu = page.getByRole("button",{name:"Abrir menu"});
+  await menu.dispatchEvent("pointerdown",{pointerType:"touch",isPrimary:true,button:0});
+  await page.waitForTimeout(500);
+  await expect(page.getByRole("navigation",{name:"Menu",exact:true})).toBeVisible();
+  await menu.dispatchEvent("pointerup",{pointerType:"touch",isPrimary:true,button:0});
 });

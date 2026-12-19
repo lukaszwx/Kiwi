@@ -8,7 +8,7 @@ export function usarRolagem() {
     let parado: ReturnType<typeof setTimeout>|null = null;
     function voltarAoNormal() {
       if (parado) clearTimeout(parado);
-      parado = setTimeout(() => definirCompacto(false), 180);
+      parado = setTimeout(() => definirCompacto(false), 350);
     }
     function atualizar() {
       quadro = 0;
