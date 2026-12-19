@@ -155,7 +155,9 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - O script `permissoes-runtime.sql` foi aplicado com as credenciais do migrador. Os grants de `kiwi_runtime` para `capsulas_tempo` foram confirmados: SELECT, INSERT e DELETE, sem UPDATE ou TRUNCATE; a role permanece sem privilégios administrativos.
 - O serviço `kiwi-api` foi implantado com o mesmo commit e iniciou com sucesso. Prontidão e saúde responderam HTTP 200; a rota de cápsulas sem token respondeu HTTP 401.
 - O smoke test real criou duas contas temporárias, confirmou autenticação, selagem, listagem, isolamento entre UIDs, conflito da segunda cápsula, não abertura antes do prazo e exclusão. As contas temporárias foram removidas ao final.
-- A suíte local completa passou com 97 testes, zero falhas e zero erros usando JDK 25.
+- A suíte local completa passou com 98 testes, zero falhas e zero erros usando JDK 25.
+- O teste controlado de abertura após prazo alterou a data no PostgreSQL temporário e confirmou o conteúdo após 365 dias.
+- O teste unitário sem chave confirmou HTTP 503 em listar, selar e abrir; excluir permaneceu disponível.
 - Os logs do deploy atual não registraram tokens, senhas, chave, ciphertext ou conteúdo privado de teste.
 - Ainda faltam: abrir após prazo em teste controlado, comportamento sem chave, revogação/desativação real, auditoria/rate limiting específicos, CORS completo e plano de rollback.
 
@@ -184,7 +186,7 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - [x] Reaplicar/verificar privilégios mínimos da role `kiwi_runtime`.
 - [x] Fazer deploy controlado da API com o código de cápsulas no commit atual.
 - [x] Validar com contas de teste: autenticação, selar, listar, não abrir antes do prazo, isolamento entre UIDs, conflito da segunda cápsula na mesma edição e exclusão.
-- [ ] Validar abrir após prazo em teste controlado e comportamento sem chave.
+- [x] Validar abrir após prazo em teste controlado e comportamento sem chave.
 - [x] Conferir logs sem expor conteúdo, tokens, ciphertext ou segredos.
 
 ### P1 — Segurança e confiabilidade

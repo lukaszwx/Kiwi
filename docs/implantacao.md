@@ -79,8 +79,9 @@ A experiência completa de login e favoritos no navegador do proprietário deve 
 - O script `permissoes-runtime.sql` foi aplicado com as credenciais do migrador. `kiwi_runtime` possui SELECT, INSERT e DELETE em `capsulas_tempo`, sem UPDATE ou TRUNCATE, e permanece sem privilégios administrativos.
 - Prontidão e saúde responderam HTTP 200; a rota de cápsulas sem token respondeu HTTP 401.
 - Smoke test real com duas contas temporárias: autenticação, selagem, listagem, isolamento entre UIDs, conflito da segunda cápsula, não abertura antes do prazo e exclusão aprovados. As contas foram removidas ao final.
+- Teste controlado local: abertura após prazo aprovada no PostgreSQL temporário; sem chave, listar/selar/abrir respondem 503 e excluir permanece disponível.
 - Os logs do deploy atual não registraram tokens, senhas, chave, ciphertext ou conteúdo privado de teste.
-- Pendências: abrir após prazo em teste controlado, comportamento sem chave, revogação/desativação real, auditoria/rate limiting específicos, CORS completo e plano de rollback.
+- Pendências: revogação/desativação real, auditoria/rate limiting específicos, CORS completo e plano de rollback.
 
 
 ## Validação de preparação (18/12/2026)

@@ -22,7 +22,8 @@
 - [ ] Cápsula do tempo privada
   - ✅ Código, migração V4, chave válida, grants mínimos e deploy da API no staging validados em 19/12/2026.
   - ✅ Smoke test real aprovado: autenticação, selar, listar, isolamento entre UIDs, conflito, não abrir antes do prazo e exclusão.
-  - ⚠️ Pendente: abrir após prazo em teste controlado, comportamento sem chave, revogação/desativação, auditoria/rate limiting, CORS completo e rollback.
+  - ✅ Abertura após prazo e comportamento sem chave validados em testes controlados.
+  - ⚠️ Pendente: revogação/desativação, auditoria/rate limiting, CORS completo e rollback.
 - [ ] Revogação real em staging/produção, autorização por recurso completa, proteção contra abuso e implantação do backend
   - ✅ Código preparado: Firebase Admin/ADC, status ATIVO, papel ADMIN, rate limit por UID, auditoria V3 e validação de produção.
   - ✅ Staging atualizado com o commit atual, V4 aplicada, chave válida e smoke test de cápsulas aprovado.
