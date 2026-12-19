@@ -27,11 +27,11 @@ A etapa de favoritos autenticados cobre migração PostgreSQL, restrição aos u
 - Foram aprovados navegação, ferramentas locais, cadastro curto e salvamento público sem conta.
 - Os testes autenticados continuam dependendo de configuração real ou simulada completa do Firebase.
 
-Pendências: configurar credencial administrativa real para revogação/desativação, implementar autorização completa de módulos privados, MFA, proteção contra abuso e implantação. O Java já cobre identidade, estado da conta, favoritos autenticados e auditoria básica; os demais módulos privados continuam fechados. O backend não está implantado. A prévia não está pronta para o lançamento público.
+Pendências: configurar credencial administrativa com permissão para desativação, implementar autorização completa de módulos privados, MFA, proteção contra abuso e implantação. Revogação por exclusão foi confirmada no staging; o Java já cobre identidade, estado da conta, favoritos autenticados e auditoria básica; os demais módulos privados continuam fechados. O backend não está implantado. A prévia não está pronta para o lançamento público.
 
 ## Pendências externas registradas
 
-- Validar revogação/desativação real com ADC em staging ou produção.
+- Validar desativação sem exclusão com credencial administrativa adequada em staging ou produção. Revogação por exclusão já foi confirmada.
 - Provisionar Neon/Railway e secrets de ambiente.
 - Executar o build Docker em ambiente com Docker.
 - Testar CORS, HTTPS, 429/`Retry-After`, auditoria e falha fechada em staging.

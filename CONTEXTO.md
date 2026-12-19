@@ -155,6 +155,8 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - O script `permissoes-runtime.sql` foi aplicado com as credenciais do migrador. Os grants de `kiwi_runtime` para `capsulas_tempo` foram confirmados: SELECT, INSERT e DELETE, sem UPDATE ou TRUNCATE; a role permanece sem privilégios administrativos.
 - O serviço `kiwi-api` foi implantado com o mesmo commit e iniciou com sucesso. Prontidão e saúde responderam HTTP 200; a rota de cápsulas sem token respondeu HTTP 401.
 - O smoke test real criou duas contas temporárias, confirmou autenticação, selagem, listagem, isolamento entre UIDs, conflito da segunda cápsula, não abertura antes do prazo e exclusão. As contas temporárias foram removidas ao final.
+- Em 19/12/2026, uma conta Firebase temporária foi excluída pelo próprio usuário e o staging respondeu HTTP 401 ao receber seu ID token. Isso confirmou revogação por exclusão.
+- Desativação sem exclusão permanece pendente porque a credencial atual é Firebase Authentication Viewer e não possui permissão para desativar contas.
 - A suíte local completa passou com 98 testes, zero falhas e zero erros usando JDK 25.
 - O teste controlado de abertura após prazo alterou a data no PostgreSQL temporário e confirmou o conteúdo após 365 dias.
 - O teste unitário sem chave confirmou HTTP 503 em listar, selar e abrir; excluir permaneceu disponível.
@@ -190,7 +192,8 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - [x] Conferir logs sem expor conteúdo, tokens, ciphertext ou segredos.
 
 ### P1 — Segurança e confiabilidade
-- [ ] Validar revogação/desativação de conta com Firebase Admin/ADC em staging.
+- [x] Validar revogação por exclusão de conta com Firebase Admin/ADC em staging.
+- [ ] Validar desativação sem exclusão com credencial administrativa adequada.
 - [ ] Confirmar rate limiting e auditoria para cápsulas, inclusive tentativas negadas.
 - [ ] Completar autorização por recurso e MFA administrativo antes de qualquer área administrativa.
 - [x] Separar roles de migração/runtime e testar grants após V4.

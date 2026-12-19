@@ -81,7 +81,9 @@ A experiência completa de login e favoritos no navegador do proprietário deve 
 - Smoke test real com duas contas temporárias: autenticação, selagem, listagem, isolamento entre UIDs, conflito da segunda cápsula, não abertura antes do prazo e exclusão aprovados. As contas foram removidas ao final.
 - Teste controlado local: abertura após prazo aprovada no PostgreSQL temporário; sem chave, listar/selar/abrir respondem 503 e excluir permanece disponível.
 - Os logs do deploy atual não registraram tokens, senhas, chave, ciphertext ou conteúdo privado de teste.
-- Pendências: revogação/desativação real, auditoria/rate limiting específicos, CORS completo e plano de rollback.
+- Revogação por exclusão confirmada em 19/12/2026: uma conta temporária foi excluída e o staging respondeu HTTP 401 ao receber seu ID token.
+- Desativação sem exclusão permanece pendente; a credencial atual é Firebase Authentication Viewer e não permite desativar contas.
+- Pendências: auditoria/rate limiting específicos, CORS completo e plano de rollback.
 
 
 ## Validação de preparação (18/12/2026)
