@@ -247,9 +247,10 @@ html.trocando-tema::view-transition-new(root){animation:liquido-tema .48s cubic-
 [data-tema="escuro"] .pagina-404 .botao{color:#191a15}
 @media(max-width:850px){
   body:has(.dock-movel){padding-bottom:calc(102px + env(safe-area-inset-bottom))}
-  .cabecalho .acoes-cabecalho{display:none}
-  .dock-movel{display:block;position:fixed;z-index:35;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;width:calc(100% - 24px);max-width:440px;transform:translateX(-50%);padding:6px;border:1px solid var(--linha);border-radius:27px;background:color-mix(in srgb,var(--superficie) 94%,transparent);backdrop-filter:blur(16px);box-shadow:0 12px 34px #0003;transition:width .3s cubic-bezier(.2,.8,.2,1),border-radius .3s;overflow:hidden}
-  .dock-movel.compacto{width:min(calc(100% - 60px),360px);border-radius:99px}
+  .cabecalho .acoes-cabecalho{display:flex;gap:4px}
+  .cabecalho .acoes-cabecalho .menu-mobile{display:none}
+  .dock-movel{display:block;position:fixed;z-index:35;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;width:calc(100% - 24px);max-width:440px;transform:translateX(-50%);transform-origin:50% 100%;padding:6px;border:1px solid var(--linha);border-radius:27px;background:color-mix(in srgb,var(--superficie) 94%,transparent);backdrop-filter:blur(16px);box-shadow:0 12px 34px #0003;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;overflow:hidden;will-change:transform,opacity}
+  .dock-movel.compacto{transform:translateX(-50%) scale(.86);opacity:.96;background:color-mix(in srgb,var(--superficie) 88%,transparent);backdrop-filter:blur(22px);box-shadow:0 8px 24px #0002}
   .dock-botoes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
   .dock-botoes>a,.dock-botoes>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:54px;color:var(--tinta);font-size:.68rem;font-weight:700;background:transparent;border:0;border-radius:20px;padding:5px 2px}
   .dock-botoes svg{width:27px;height:27px;transition:transform .24s cubic-bezier(.2,.8,.2,1.3)}

@@ -38,8 +38,9 @@ export function NavegacaoMovel() {
         <><div className="campo-busca"><IconeKiwi tipo="buscar" width="26"/><input ref={buscaRef} value={termo} onChange={e=>definirTermo(e.target.value)} aria-label="Buscar universos" placeholder="Buscar na Kiwi"/><button className="botao-icone" aria-label="Fechar busca" onClick={()=>definirPainel(null)}><IconeKiwi tipo="fechar" width="24"/></button></div><div className="dock-resultados">{resultados.length ? resultados.map(u=><Link key={u.id} href={"/#"+u.id} onClick={()=>definirPainel(null)}><IconeKiwi tipo={u.tipo}/>{u.nome}</Link>) : <p>Nenhum resultado encontrado.</p>}</div></>}
       </section>}
       <nav className="dock-botoes" aria-label="Navegação móvel">
-        {itens.slice(0,2).map(i=><Link key={i.tipo} href={i.href} aria-current={i.tipo==="home"&&caminho==="/"&&!painel?"page":undefined} onClick={()=>definirPainel(null)}><IconeKiwi tipo={i.tipo}/><span>{i.nome}</span></Link>)}
+        <Link href={itens[1].href} onClick={()=>definirPainel(null)}><IconeKiwi tipo={itens[1].tipo}/><span>{itens[1].nome}</span></Link>
         <button aria-label="Buscar" aria-expanded={painel==="busca"} onClick={()=>definirPainel(painel==="busca"?null:"busca")}><IconeKiwi tipo="buscar"/><span>Busca</span></button>
+        <Link href={itens[0].href} aria-current={caminho==="/"&&!painel?"page":undefined} onClick={()=>definirPainel(null)}><IconeKiwi tipo={itens[0].tipo}/><span>{itens[0].nome}</span></Link>
         <button aria-label="Abrir menu" aria-expanded={painel==="menu"} onPointerDown={()=>{segurou.current=false; atraso.current=setTimeout(()=>{segurou.current=true;definirPainel("menu");},450);}} onPointerUp={cancelarSegurar} onPointerCancel={cancelarSegurar} onPointerLeave={cancelarSegurar} onClick={()=>{if(!segurou.current) definirPainel(painel==="menu"?null:"menu");segurou.current=false;}}><IconeKiwi tipo="menu"/><span>Menu</span></button>
         <Link href={itens[2].href}><IconeKiwi tipo="perfil"/><span>Conta</span></Link>
       </nav>

@@ -52,11 +52,18 @@ test("Tema escuro é aplicado e preservado após recarregar", async ({page}) => 
 test("Dock mobile flutua, abre busca e recolhe na rolagem", async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
+  await expect(page.locator(".cabecalho").getByRole("button",{name:"Buscar"})).toBeVisible();
+  await expect(page.locator(".cabecalho").getByRole("button",{name:"Ativar tema escuro"})).toBeVisible();
+  await expect(page.locator(".cabecalho").getByRole("link",{name:"Backstage"})).toBeVisible();
+  const indiceInicio = await page.locator(".dock-botoes").getByRole("link",{name:"Início"}).evaluate(elemento =>
+    Array.from(elemento.parentElement?.children ?? []).indexOf(elemento));
+  expect(indiceInicio).toBe(2);
   await page.getByRole("navigation",{name:"Navegação móvel"}).getByRole("button",{name:"Buscar"}).click();
   await page.getByRole("textbox",{name:"Buscar universos"}).fill("tools");
   await expect(page.locator(".dock-resultados").getByText("Tools",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Fechar busca"}).click();
   await page.evaluate(()=>window.scrollTo({top:500,behavior:"instant"}));
   await expect(page.locator(".dock-movel")).toHaveClass(/compacto/);
+  await expect(page.locator(".dock-movel")).not.toHaveClass(/compacto/,{timeout:1000});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
