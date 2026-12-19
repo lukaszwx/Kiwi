@@ -35,7 +35,7 @@ Spring Security permite GET /api/v1/saude publicamente e exige ID token Firebase
 - Validar desativação sem exclusão e falha fechada em staging com contas temporárias. Revogação por exclusão já foi confirmada.
 - Separar roles de migração e runtime no PostgreSQL.
 - Configurar Neon/Railway, PostgreSQL com TLS, secrets, HTTPS, backup e rollback.
-- Configurar a origem CORS de produção e executar smoke test real.
+- CORS/HTTPS/CSP do staging confirmados com origem oficial permitida e origem externa negada. Executar smoke test real em produção.
 - Executar o build Docker em ambiente com Docker.
 - Implementar MFA administrativo e autorização completa por proprietário/papel.
 - Completar auditoria administrativa, observabilidade, rate limiting distribuído e testes de abuso. O limite atual vale por instância, com expiração e limpeza dos contadores ociosos.

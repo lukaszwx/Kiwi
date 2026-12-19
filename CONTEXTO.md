@@ -198,7 +198,8 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - [ ] Completar autorização por recurso e MFA administrativo antes de qualquer área administrativa.
 - [x] Separar roles de migração/runtime e testar grants após V4.
 - [ ] Configurar/confirmar backups, restauração, observabilidade e rollback.
-- [ ] Revisar CORS, HTTPS, CSP, limites de requisição e falha fechada.
+- [x] Confirmar CORS, HTTPS e CSP no staging.
+- [ ] Revisar limites de requisição e falha fechada.
 
 ### P2 — Notificações persistentes
 - [ ] Modelar tabela de notificações por usuário e migração Flyway.

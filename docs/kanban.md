@@ -28,7 +28,8 @@
   - ✅ Código preparado: Firebase Admin/ADC, status ATIVO, papel ADMIN, rate limit por UID, auditoria V3 e validação de produção.
   - ✅ Staging atualizado com o commit atual, V4 aplicada, chave válida e smoke test de cápsulas aprovado.
   - ✅ Revogação por exclusão confirmada no staging com conta temporária.
-  - ⚠️ Pendente externo: desativação sem exclusão, staging HTTPS/CORS completo, build Docker local e implantação final.
+  - ✅ CORS/HTTPS/CSP do staging confirmados.
+  - ⚠️ Pendente externo: desativação sem exclusão, build Docker local e implantação final.
   - ⚠️ Pendente funcional: MFA administrativo, auditoria administrativa completa, autorização por proprietário/papel e testes de revogação em staging.
 - [x] Três ferramentas de cor locais
 - [x] API de saúde e migração inicial

@@ -70,6 +70,7 @@ A experiência completa de login e favoritos no navegador do proprietário deve 
 - A suíte E2E completa no modo remoto passou com 17 testes e 1 teste específico de salvos locais ignorado.
 - O dock compacto usa cápsula de 76 px, Início central, recolhimento dos itens externos por transform/opacidade, atraso de 350 ms, expansão no topo, safe area, ARIA e `prefers-reduced-motion`.
 - O deploy automático da Vercel foi iniciado pela atualização do `main`; o status final do deployment deve ser confirmado no painel da Vercel antes de declarar publicação concluída.
+- CORS/HTTPS confirmados em 19/12/2026: o preflight da origem oficial `https://kiwi-seven-mu.vercel.app` respondeu 200 com headers permitidos; uma origem não autorizada respondeu 403 com `Invalid CORS request`. O CSP também foi confirmado no retorno do staging.
 
 ## Validação das cápsulas (19/12/2026)
 
@@ -83,7 +84,7 @@ A experiência completa de login e favoritos no navegador do proprietário deve 
 - Os logs do deploy atual não registraram tokens, senhas, chave, ciphertext ou conteúdo privado de teste.
 - Revogação por exclusão confirmada em 19/12/2026: uma conta temporária foi excluída e o staging respondeu HTTP 401 ao receber seu ID token.
 - Desativação sem exclusão permanece pendente; a credencial atual é Firebase Authentication Viewer e não permite desativar contas.
-- Pendências: auditoria/rate limiting específicos, CORS completo e plano de rollback.
+- Pendências: auditoria/rate limiting específicos, limites de requisição/falha fechada e plano de rollback.
 
 
 ## Validação de preparação (18/12/2026)
