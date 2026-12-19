@@ -1,77 +1,250 @@
-# Contexto atual da Kiwi
+# Kiwi — contexto mestre do projeto
 
-## Estado aprovado
+> Documento de continuidade para desenvolvimento. Atualizado em 18/12/2026.
+> Use este arquivo antes de alterar código. Ele separa o que está implementado no repositório, o que foi relatado como configurado externamente e o que ainda precisa ser validado. Não trate uma variável criada no provedor como prova de que a funcionalidade está implantada e operacional.
 
-- Fundacao Next.js, Spring Boot, PostgreSQL 17 e Flyway.
-- Home responsiva, navegacao, design system preliminar e tres ferramentas locais de cor.
-- Backstage com Firebase Auth, Google, e-mail/senha, confirmacao, recuperacao e perfil.
-- Verificacao criptografica de ID tokens Firebase no Java.
-- API publica de saude implementada.
-- API autenticada de identidade implementada.
-- Favoritos por usuario sincronizados pelo Java/PostgreSQL.
-- Salvos publicos locais separados dos favoritos da conta, sem dados pessoais no localStorage.
+## 1. Visão do produto
 
-## Ultima entrega concluida
+Kiwi é uma marca independente e um ecossistema criativo que reúne cultura, arte, música, design e tecnologia. A intenção é começar com uma experiência digital editorial e evoluir para produtos, ferramentas, experiências e iniciativas próprias.
 
-Em 18/12/2026 foi concluida a etapa de favoritos autenticados:
+A Kiwi não deve ser reduzida a uma loja ou a um único aplicativo. Possíveis frentes discutidas:
+- **Kiwi Studio:** design, criação e projetos.
+- **Kiwi Labs:** experimentação e tecnologia.
+- **Kiwi Software:** produtos digitais.
+- **Kiwi Games:** jogos e experiências interativas.
+- **Kiwi Objects:** objetos e produtos físicos.
+- **Kiwi Sport:** vestuário, esporte e acessórios.
 
-1. Criada migracao Flyway V2 com a tabela `favoritos_universos`.
-2. Criados `GET`, `PUT` e `DELETE` em `/api/v1/favoritos`.
-3. O UID veio exclusivamente do ID token Firebase autenticado.
-4. O backend aceitou somente os universos `discover`, `radio`, `tools` e `collections`.
-5. O frontend preserva os salvos publicos locais e, quando a API esta configurada, utiliza exclusivamente os favoritos da conta no Backstage.
-6. CORS foi limitado pela configuracao `KIWI_FRONTEND_ORIGEM`.
-7. Foram atualizados README, arquitetura, seguranca, kanban e testes.
+O início é gratuito, com foco na identidade, na experiência e na construção de público, sem depender de monetização imediata.
 
-## Estado de seguranca em 18/12/2026
+## 2. Identidade visual e direção criativa
 
-- Backend: 83 testes aprovados, 0 falhas e 0 erros no Maven.
-- Frontend: TypeScript aprovado e build de producao Next.js aprovado.
-- Playwright: 6 testes aprovados; 6 testes autenticados ficaram bloqueados pela ausencia de configuracao Firebase valida no ambiente.
-- PostgreSQL temporario 17 usado sem Docker ou credenciais de producao.
-- Verificacao de revogacao Firebase foi preparada via Firebase Admin SDK e ADC; a credencial real ainda precisa ser fornecida ao ambiente.
-- Estado ATIVO, papel ADMIN e isolamento por UID foram centralizados no backend.
-- Favoritos possuem limite por UID e auditoria persistente.
-- Perfil `producao` valida variaveis obrigatorias, PostgreSQL TLS e origem HTTPS.
-- CI inclui build Docker do backend; Docker nao estava instalado no ambiente local desta execucao.
+- Nome: **kiwi**.
+- Cor principal: verde kiwi **#8DB600**.
+- Linguagem: minimalista, experimental, urbana e cinematográfica, com elementos orgânicos.
+- Referências visuais: sementes pretas, formas da fruta, vidro translúcido, luz/refração, superfícies polidas, composição editorial e animações fluidas.
+- A identidade deve ser autoral. Evitar que a linha esportiva pareça uma imitação de marcas esportivas existentes.
+- Direção preferida para a assinatura esportiva: três sementes, nome Kiwi e um complemento visual/textual abaixo.
+- Já foram exploradas propostas de logo, ícones vetoriais, artes originais, aplicações em roupas e conceito visual de cápsula do tempo.
+- A paleta e os elementos de marca devem permanecer consistentes entre site, Backstage, ferramentas e produtos físicos.
 
-## Revisao para manter o endereco original
+## 3. Experiência e módulos planejados
 
-- Favoritos autenticados nao sao mais mesclados automaticamente aos salvos publicos do navegador. A troca de conta remonta o painel e consulta o servidor; falhas e operacoes offline nao alteram os favoritos remotos.
-- Desfazer solicita a operacao inversa ao servidor. Primeiro acesso retorna lista vazia; contas inativas continuam bloqueadas. Testes de isolamento, suspensao e limite 429 foram adicionados ao CI, juntamente com E2E simulados nos modos local e remoto. Resultado: 86 testes Java (0 falhas, 0 erros); 12 testes Playwright aprovados em cada modo (1 ignorado por modo, intencional); TypeScript, Next.js e Docker aprovados. Evidencia: [GitHub Actions](https://github.com/lukaszwx/Kiwi/actions/runs/50365884843).
-- A producao frontend permanece no endereco oficial `kiwi-seven-mu.vercel.app`. A API ainda nao esta implantada e nao deve ser habilitada na Vercel ate a validacao operacional.
+| Módulo | Objetivo | Situação |
+|---|---|---|
+| Home | Apresentação editorial e cinematográfica da Kiwi | Implementada na prévia |
+| Discover | Descobertas, publicações, categorias, pesquisa e compartilhamento | Estrutura/ideia; módulo completo pendente |
+| Radio | Curadoria musical e integrações autorizadas | Não é um serviço completo |
+| Tools | Ferramentas criativas | Três ferramentas locais de cor implementadas; outras pendentes |
+| Collections | Coleções, arte, wallpapers e downloads | Planejado; módulo completo pendente |
+| Backstage | Conta, perfil, salvos, cápsulas e notificações | Interface e parte das integrações implementadas |
+| About | História e identidade da Kiwi | Página/experiência inicial |
+| Admin | Gestão de conteúdo, agendamento, métricas e auditoria | Planejado; não liberar como funcionalidade pronta |
 
-## Preparacao da implantacao
+## 4. Stack e arquitetura
 
-- Perfil producao exige verificacao de certificado e host do PostgreSQL, verificacao de revogacao Firebase e migracoes executadas separadamente da API. A tarefa `--migrar` reaproveita Flyway com credenciais especificas e nao abre HTTP.
-- Verificacao de privilegios e de migracoes no inicio da API, script de concessoes minimas e rota de prontidao PostgreSQL adicionados. Configuracao completa em [implantacao](docs/implantacao.md).
-- O CI da preparacao aprovou 92 testes Java sem falhas, TypeScript, Next.js, Playwright local/remoto e Docker. [Resultados](https://github.com/lukaszwx/Kiwi/actions/runs/50368108524).
-- A API ainda nao foi conectada ao frontend; provisionamento Railway/Neon, secrets dedicados e validacao real sao pendencias externas.
+### Frontend
+- Next.js e React.
+- TypeScript.
+- GSAP para animações.
+- CSS e SVGs autorais.
+- Firebase Authentication no cliente.
+- Vercel para hospedagem da interface.
 
-## Pendencias conhecidas
+### Backend
+- Java 21.
+- Spring Boot.
+- Spring Security e validação de ID tokens Firebase.
+- JDBC/JdbcTemplate e serviços de domínio.
+- Maven e Flyway.
+- Railway como hospedagem da API Java.
 
-- Configurar a credencial administrativa real e habilitar verificacao de revogacao/desativacao.
-- Validar revogacao e desativacao em staging com Firebase real.
-- Provisionar Neon/PostgreSQL com TLS, papel de migracao e papel de runtime separados.
-- Configurar a origem HTTPS real e executar smoke test de CORS em staging.
-- Executar o build Docker em ambiente com Docker instalado.
-- Configurar secrets/ADC no provedor sem armazenar credenciais no Git.
-- Testar 429, Retry-After, auditoria e falha fechada em ambiente implantado.
-- Implementar autenticacao administrativa, MFA e auditoria administrativa completa.
-- Completar autorizacao por recurso e papeis de negocio nos modulos futuros.
-- Implementar backups, restauracao, observabilidade e procedimento de rollback.
-- Realizar revisao visual e testes reais em dispositivos antes do lancamento.
+### Dados e identidade
+- PostgreSQL 17, com Neon como provedor de banco.
+- Firebase Authentication para identidade (Google e e-mail/senha).
+- O UID autenticado vem do token validado no backend; o frontend não define identidade nem papel.
+- Banco e armazenamento devem permanecer privados. Segredos nunca devem entrar no Git.
 
-## Nao atribuir como concluido
+### Princípios arquiteturais
+- Frontend e backend implantados separadamente.
+- Monólito modular no backend.
+- Fluxo esperado: navegador → API → autenticação → autorização → serviço → repositório/SQL → PostgreSQL.
+- Negar por padrão; validar propriedade e autorização no servidor.
+- DTOs em português e identificadores em português sem acentos.
+- Comentários e documentação em português sempre que possível; APIs de bibliotecas mantêm os nomes originais.
+- Não confiar em dados do perfil, IDs ou papéis enviados pelo navegador.
+- Não afirmar sucesso de uma operação antes da confirmação do servidor.
 
-- Descoberta completa, radio, administracao, MFA admin, Collections completo e publicacoes nao possuem implementacao completa.
-- O backend nao esta implantado.
-- Os E2E autenticados simulados nao comprovam a configuracao Firebase real do ambiente.
+## 5. Base v0.1 e entregas anteriores
 
-## v0.2 — Motion & Backstage (branch de desenvolvimento)
-- Tema claro/escuro persistido localmente, revelação circular a partir do botão (View Transitions quando suportado; alternativa imediata).
-- Dock móvel, ícones Kiwi vetoriais, busca e menu expansíveis; barra de progresso de rolagem.
-- Backstage: avatar do Google ou inicial, salvos, conta, cápsulas e notificações internas. As notificações de ações e dispensas vivem na sessão; o desbloqueio vem da API.
-- Cápsula: três músicas e três registros escritos, uma por edição UTC, 365 dias de espera definidos pelo PostgreSQL. Conteúdo cifrado com AES-256-GCM, sem cópia local, com UID e UUID autenticados. Desenvolvimento em branch, sem ativação de produção até verificação e migração.
-- Antes de atualizar a API: aplicar V4 com usuário de migração e reaplicar os grants do runtime. Configurar KIWI_CAPSULA_CHAVE (32 bytes aleatórios em Base64) exclusivamente no Railway; guardar cópia segura da chave, pois perdê-la torna o conteúdo irrecuperável. Nunca usar a chave de teste fora dos testes.
-- Upload de avatar, notificações persistentes/push, gestos adicionais de navegação e revisão visual em dispositivos reais ficam para uma próxima etapa.
+### Interface
+- Estrutura Next.js/TypeScript criada.
+- Home editorial responsiva e navegação implementadas.
+- Design system preliminar, ícones Kiwi vetoriais e acervo de artes originais criados.
+- Backstage com áreas de início, salvos e conta.
+- Três ferramentas locais de cor: paleta, contraste e gradiente.
+- Tema claro/escuro persistido localmente e parte das microinterações da v0.2 implementadas no código.
+- Navegação móvel/dock, busca e menu expansíveis, barra de progresso e transições foram trabalhados na evolução visual; revisar no navegador antes de marcar como validados em todos os dispositivos.
+
+### Identidade e conta
+- Firebase Authentication integrado ao frontend.
+- Fluxos de Google, e-mail/senha, confirmação e recuperação foram configurados/testados anteriormente pelo responsável.
+- Política mínima de senha de 12 caracteres foi confirmada.
+- Perfil permite edição de nome de exibição.
+- A API Java valida criptograficamente ID tokens Firebase.
+- A rota de identidade retorna UID e estado de verificação de e-mail; isso não concede papel ou autorização de negócio.
+
+### Favoritos
+- Favoritos autenticados persistidos no PostgreSQL e vinculados ao UID validado.
+- Endpoints GET, PUT e DELETE em `/api/v1/favoritos`.
+- O backend limita os IDs de universos aceitos e valida a conta ativa.
+- Salvos públicos locais são separados dos favoritos da conta; não devem ser mesclados automaticamente.
+- Operações remotas só são consideradas concluídas após confirmação do servidor.
+- Limite por UID e eventos de auditoria de segurança foram implementados no backend.
+
+### Infraestrutura e testes anteriores
+- Documentação anterior registra Railway para a API e serviço separado de migração, Neon PostgreSQL 17, role de runtime restrita e frontend Vercel.
+- O documento de implantação registra um smoke test hospedado anterior e uma preparação de CI com 92 testes Java, TypeScript, build Next.js, Playwright e build Docker aprovados. Esses resultados são evidência histórica daquela revisão, não prova automática de que o estado atual da branch ou o novo módulo de cápsulas está em produção.
+- O domínio público registrado para o frontend é `https://kiwi-seven-mu.vercel.app`.
+- O domínio de staging registrado para a API é `https://kiwi-api-staging.up.railway.app`.
+- O deploy de staging documentado anteriormente usava o commit `e97af9d44cea1777ab870362b47f5a158ee67b9b`; verificar o commit efetivamente ativo no Railway antes de presumir que ele contém o código mais recente de cápsulas.
+
+## 6. v0.2 — Motion, Backstage e cápsula do tempo
+
+### Experiência implementada no código
+- Backstage inclui navegação para início, salvos, cápsula, notificações e conta.
+- Há tema claro/escuro e elementos de movimento/feedback visual.
+- O perfil pode exibir a foto de perfil fornecida pelo Google quando a URL corresponde ao domínio esperado; isso não equivale a upload próprio de avatar.
+- O painel de cápsulas consulta a API e apresenta estados de carregamento, erro, disponibilidade e abertura.
+- A aba de notificações apresenta avisos de ações e cápsulas prontas. Os avisos gerados por ações e dispensas são mantidos em estado da sessão/memória do componente; não são notificações persistentes no banco nem push.
+- O frontend possui serviço para listar, selar, abrir e excluir cápsulas usando token Firebase e API Java.
+
+### Regras funcionais da cápsula
+- Uma cápsula por usuário por edição/ano UTC.
+- Conteúdo planejado: três músicas e registros escritos (mensagem, memória e expectativa).
+- A abertura é definida pelo backend/banco para 365 dias após o selamento; não confiar no relógio do navegador.
+- O conteúdo não deve ser copiado para armazenamento local.
+- O backend verifica UID, conta ativa, propriedade, edição e prazo.
+- O conteúdo fechado não é selecionado para leitura antes da data de abertura.
+- A exclusão deve continuar disponível mesmo se a chave de criptografia estiver ausente.
+- Respostas privadas usam `Cache-Control: no-store`.
+
+### Criptografia implementada no código
+- Classe `CifraCapsula` usa **AES-256-GCM**, nonce aleatório de 12 bytes e tag de autenticação de 128 bits.
+- A chave é lida de `KIWI_CAPSULA_CHAVE`, codificada em Base64 e deve representar exatamente 32 bytes.
+- UID e UUID da cápsula são vinculados como dados autenticados adicionais (AAD), reduzindo risco de troca de ciphertext entre usuários/cápsulas.
+- A chave não deve ser versionada, exibida em logs, enviada ao frontend ou compartilhada em conversas.
+- Perder a chave pode tornar cápsulas já cifradas irrecuperáveis. Guardar backup seguro e restrito da chave antes de armazenar dados reais.
+- Sem chave válida, a API deve manter cápsulas indisponíveis e falhar de forma fechada.
+
+### Migração de banco
+- Existe no repositório `backend/src/main/resources/db/migration/V4__capsulas_do_tempo.sql`.
+- Cria `capsulas_tempo`, com usuário, edição, datas, conteúdo cifrado e restrição de uma cápsula por usuário/edição.
+- A role de runtime recebe somente SELECT, INSERT e DELETE para essa tabela; não deve poder alterar o prazo de abertura.
+- A migração precisa ser aplicada pela tarefa de migração com credenciais próprias; depois, reaplicar/verificar os grants de runtime.
+- **Não marcar V4 como aplicada no banco hospedado sem consultar Flyway no Neon/staging.** A existência do arquivo no Git não comprova aplicação.
+
+### Situação externa relatada em 18/12/2026
+- O responsável informou que criou e implantou no Railway a variável `KIWI_CAPSULA_CHAVE` depois de gerar a chave.
+- Não registrar o valor da chave em documentação, GitHub, issue, chat ou saída de terminal.
+- Ainda é necessário confirmar que a chave corresponde ao formato esperado (32 bytes em Base64), que foi configurada no serviço correto da API e que há backup seguro.
+- Ainda é necessário confirmar a aplicação da V4 no banco de staging, o redeploy da API com o código que contém cápsulas e a execução de testes reais de selar/listar/abrir/excluir.
+- Até essas verificações, considerar a funcionalidade implementada no código, mas não comprovadamente operacional no ambiente hospedado.
+
+## 7. Estado das notificações e uploads
+
+### Notificações
+**Já existe:** aba no Backstage; avisos de ações em sessão; aviso de cápsula pronta derivado da consulta à API; dispensar aviso com animação.
+
+**Ainda falta:** persistência no banco por usuário, endpoints autenticados, leitura/não lida, histórico após logout/login, política de retenção, entrega confiável e testes de isolamento. Push/web push é uma etapa separada e opcional; não confundir com avisos internos atuais.
+
+### Fotos e arquivos
+**Já existe:** exibição controlada da foto de perfil do Google, quando disponível e validada pelo frontend.
+
+**Ainda falta:** upload próprio de avatar, armazenamento privado, validação de tipo real/tamanho/dimensões, renomeação segura, remoção de metadados sensíveis (incluindo EXIF GPS), proteção contra SVG ativo e arquivos maliciosos, autorização por UID, cotas, exclusão/substituição e testes de abuso. Definir se o destino será Firebase Storage/Cloud Storage ou outro serviço antes de implementar. Nunca confiar apenas no MIME informado pelo navegador.
+
+## 8. Pendências priorizadas
+
+### P0 — Retomar e validar o que já foi escrito
+- [ ] Verificar branch/commit atual do GitHub e comparar com o commit efetivamente implantado no Railway.
+- [ ] Conferir variáveis do Railway sem revelar seus valores; confirmar `KIWI_CAPSULA_CHAVE` no serviço da API, não na tarefa de migração nem na Vercel.
+- [ ] Confirmar que a chave decodifica para 32 bytes; não imprimir a chave nem o conteúdo decodificado.
+- [ ] Confirmar backup seguro da chave e documentar procedimento de recuperação/rotação.
+- [ ] Consultar `flyway_schema_history` no banco de staging e confirmar se V4 foi aplicada.
+- [ ] Se V4 não estiver aplicada, executar a tarefa de migração com usuário de migração; não rodar SQL manualmente nem habilitar a API antes disso.
+- [ ] Reaplicar/verificar privilégios mínimos da role `kiwi_runtime`.
+- [ ] Fazer deploy controlado da API com o código de cápsulas, se o serviço ainda estiver no commit antigo.
+- [ ] Validar com contas de teste: autenticação, selar, listar, não abrir antes do prazo, abrir após prazo em teste controlado, isolamento entre UIDs, conflito de segunda cápsula na mesma edição, exclusão e comportamento sem chave.
+- [ ] Conferir logs sem expor conteúdo, tokens, ciphertext ou segredos.
+
+### P1 — Segurança e confiabilidade
+- [ ] Validar revogação/desativação de conta com Firebase Admin/ADC em staging.
+- [ ] Confirmar rate limiting e auditoria para cápsulas, inclusive tentativas negadas.
+- [ ] Completar autorização por recurso e MFA administrativo antes de qualquer área administrativa.
+- [ ] Separar roles de migração/runtime e testar grants após V4.
+- [ ] Configurar/confirmar backups, restauração, observabilidade e rollback.
+- [ ] Revisar CORS, HTTPS, CSP, limites de requisição e falha fechada.
+
+### P2 — Notificações persistentes
+- [ ] Modelar tabela de notificações por usuário e migração Flyway.
+- [ ] Criar endpoints autenticados para listar, marcar como lida e dispensar.
+- [ ] Definir deduplicação, retenção, paginação e índices.
+- [ ] Integrar o Backstage sem anunciar sucesso antes da resposta da API.
+- [ ] Testar isolamento entre contas, concorrência, offline e troca de sessão.
+
+### P3 — Upload seguro de avatar/fotos
+- [ ] Escolher serviço de armazenamento privado.
+- [ ] Definir formatos permitidos, limites, validação por conteúdo, dimensões e cotas.
+- [ ] Remover metadados sensíveis e gerar nomes internos aleatórios.
+- [ ] Criar upload autenticado, autorização por proprietário, substituição e exclusão.
+- [ ] Testar arquivos falsificados, excesso de tamanho, SVG ativo, EXIF, abuso de cota e URLs expiradas.
+
+### P4 — Experiência e lançamento
+- [ ] Finalizar gestos cinematográficos e transições sem prejudicar acessibilidade.
+- [ ] Respeitar `prefers-reduced-motion`, teclado, foco e leitores de tela.
+- [ ] Validar em Android, iOS, desktop e navegadores reais.
+- [ ] Revisar performance, responsividade, estados de erro e conexão lenta.
+- [ ] Completar Discover, Radio, Collections e Tools conforme escopo.
+- [ ] Revisar privacidade, termos, direitos autorais e LGPD antes de lançamento público.
+
+## 9. Critérios para considerar a cápsula pronta
+
+A cápsula só pode ser marcada como concluída quando todos os pontos forem comprovados:
+1. V4 aplicada no banco do ambiente alvo.
+2. API implantada com o código atual e chave válida no serviço correto.
+3. Backup seguro da chave verificado.
+4. Grants da role de runtime revisados.
+5. Testes automatizados e smoke tests reais aprovados.
+6. Nenhum conteúdo privado aparece em logs, localStorage, cache ou respostas antes do prazo.
+7. Isolamento entre usuários e comportamento de conta revogada/inativa confirmados.
+8. Plano de recuperação/rollback documentado.
+
+## 10. Orientações para Claude e outros agentes
+
+Antes de começar:
+1. Ler este arquivo e `README.md`, `docs/arquitetura.md`, `docs/seguranca.md`, `docs/implantacao.md` e `docs/kanban.md`.
+2. Inspecionar a branch e o estado real dos arquivos; não presumir que este documento substitui auditoria do código.
+3. Distinguir código local, código enviado ao GitHub, código implantado e configuração externa.
+4. Não aplicar migrações, alterar secrets ou fazer deploy sem verificar ambiente, branch, impacto e autorização.
+5. Nunca solicitar, imprimir ou commitar o valor de `KIWI_CAPSULA_CHAVE`, JSON de service account, tokens ou senhas.
+6. Manter código, comentários e documentação em português, com identificadores sem acentos.
+7. Fazer mudanças pequenas, testáveis e documentadas; não reescrever módulos que já funcionam sem necessidade.
+8. Ao terminar uma tarefa, atualizar este arquivo, `docs/kanban.md` e os documentos específicos afetados, registrando testes e evidências reais.
+
+### Prompt inicial sugerido para Claude
+
+"Leia `CONTEXTO.md` e os documentos relacionados antes de agir. Faça primeiro uma auditoria somente leitura da branch atual, do código de cápsulas, da migração V4 e da configuração de implantação. Não mostre nem solicite valores de secrets. Compare o código do repositório com o commit ativo no Railway e com o histórico Flyway do staging, se houver acesso autorizado. Não aplique migrações, não altere secrets e não faça deploy nesta primeira etapa. Entregue um relatório separando: confirmado no código, confirmado no ambiente, pendente e divergente. Preserve a arquitetura e a documentação em português."
+
+---
+
+## 11. Histórico resumido de decisões
+
+- A Kiwi deve ser uma marca/ecossistema criativo, não apenas uma loja.
+- A experiência inicial deve ser gratuita e priorizar identidade e qualidade.
+- Stack definida em Next.js/TypeScript, Java 21/Spring Boot, PostgreSQL/Neon, Firebase Auth, Vercel e Railway.
+- O usuário está aprendendo desenvolvimento e prefere código, comentários e documentação em português.
+- Organização de trabalho desejada: Kanban, entregas pequenas e critérios de aceitação.
+- Não confiar em Supabase como escolha padrão; a arquitetura atual usa PostgreSQL/Neon e backend Java próprio.
+- A cápsula do tempo é uma experiência privada, cifrada e com abertura futura controlada pelo servidor.
+- Não confundir notificações em sessão com notificações persistentes.
+- Não confundir foto de perfil do Google com upload próprio de imagens.
