@@ -84,7 +84,8 @@ A experiência completa de login e favoritos no navegador do proprietário deve 
 - Os logs do deploy atual não registraram tokens, senhas, chave, ciphertext ou conteúdo privado de teste.
 - Revogação por exclusão confirmada em 19/12/2026: uma conta temporária foi excluída e o staging respondeu HTTP 401 ao receber seu ID token.
 - Desativação sem exclusão permanece pendente; a credencial atual é Firebase Authentication Viewer e não permite desativar contas.
-- Pendências: auditoria/rate limiting específicos, limites de requisição/falha fechada e plano de rollback.
+- Rate limiting confirmado em 19/12/2026: 61 consultas simultâneas autenticadas à API produziram 60 respostas 200 e 1 resposta 429.
+- Pendências: auditoria específica para cápsulas, limites de requisição/falha fechada e plano de rollback.
 
 
 ## Validação de preparação (18/12/2026)

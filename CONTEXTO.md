@@ -194,7 +194,8 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 ### P1 — Segurança e confiabilidade
 - [x] Validar revogação por exclusão de conta com Firebase Admin/ADC em staging.
 - [ ] Validar desativação sem exclusão com credencial administrativa adequada.
-- [ ] Confirmar rate limiting e auditoria para cápsulas, inclusive tentativas negadas.
+- [x] Confirmar rate limiting para cápsulas com 60 respostas 200 e a 61ª resposta 429.
+- [ ] Confirmar auditoria específica para cápsulas, inclusive tentativas negadas.
 - [ ] Completar autorização por recurso e MFA administrativo antes de qualquer área administrativa.
 - [x] Separar roles de migração/runtime e testar grants após V4.
 - [ ] Configurar/confirmar backups, restauração, observabilidade e rollback.

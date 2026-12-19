@@ -29,7 +29,8 @@
   - ✅ Staging atualizado com o commit atual, V4 aplicada, chave válida e smoke test de cápsulas aprovado.
   - ✅ Revogação por exclusão confirmada no staging com conta temporária.
   - ✅ CORS/HTTPS/CSP do staging confirmados.
-  - ⚠️ Pendente externo: desativação sem exclusão, build Docker local e implantação final.
+  - ✅ Rate limiting por UID confirmado no staging.
+  - ⚠️ Pendente externo: desativação sem exclusão, auditoria específica, build Docker local e implantação final.
   - ⚠️ Pendente funcional: MFA administrativo, auditoria administrativa completa, autorização por proprietário/papel e testes de revogação em staging.
 - [x] Três ferramentas de cor locais
 - [x] API de saúde e migração inicial
