@@ -51,6 +51,7 @@ test("Tema escuro é aplicado e preservado após recarregar", async ({page}) => 
 
 test("Dock mobile flutua, abre busca e recolhe na rolagem", async ({page}) => {
   await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/");
   await expect(page.locator(".cabecalho").getByRole("button",{name:"Buscar"})).toBeVisible();
   await expect(page.locator(".cabecalho").getByRole("button",{name:"Ativar tema escuro"})).toBeVisible();
@@ -63,7 +64,17 @@ test("Dock mobile flutua, abre busca e recolhe na rolagem", async ({page}) => {
   await expect(page.locator(".dock-resultados").getByText("Tools",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Fechar busca"}).click();
   await page.evaluate(()=>window.scrollTo({top:500,behavior:"instant"}));
-  await expect(page.locator(".dock-movel")).toHaveClass(/compacto/);
+  await page.waitForFunction(()=>document.querySelector(".dock-movel")?.classList.contains("compacto"));
+  const transformCompacto = await page.evaluate(()=>Array.from(document.querySelectorAll(".dock-botoes svg")).map(svg=>{
+    const matriz = new DOMMatrix(getComputedStyle(svg).transform);
+    return {escala:matriz.a, deslocamento:matriz.e};
+  }));
+  transformCompacto.forEach((transform,index)=>expect(transform.escala).toBeCloseTo(index === 2 ? .86 : .72));
+  expect(transformCompacto[0].deslocamento).toBeGreaterThan(0);
+  expect(transformCompacto[1].deslocamento).toBeGreaterThan(0);
+  expect(transformCompacto[2].deslocamento).toBe(0);
+  expect(transformCompacto[3].deslocamento).toBeLessThan(0);
+  expect(transformCompacto[4].deslocamento).toBeLessThan(0);
   await expect(page.locator(".dock-movel")).not.toHaveClass(/compacto/,{timeout:1000});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
