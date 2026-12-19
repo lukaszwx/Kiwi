@@ -2,7 +2,7 @@
 
 ## Execução reproduzível
 
-Requisitos: JDK 21 completo (incluindo javac), Maven e acesso ao Maven Central.
+Requisitos: JDK 25 completo (incluindo javac), Maven e acesso ao Maven Central.
 A suíte inicializa um PostgreSQL 17 temporário, em um usuário sem privilégios do sistema.
 Não necessita de Docker, Neon, Firebase, nem das credenciais reais da Kiwi.
 O banco de teste ouve em loopback; os registros de cada teste são revertidos em transação.

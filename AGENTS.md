@@ -25,7 +25,7 @@ O projeto usa Next.js no frontend, Spring Boot no backend e PostgreSQL como banc
 ## Estrutura
 
 - `frontend/`: Next.js, React, TypeScript e Playwright.
-- `backend/`: Java 21, Spring Boot, Spring Security, JPA e Flyway.
+- `backend/`: Java 25, Spring Boot, Spring Security, JPA e Flyway.
 - `docs/`: arquitetura, requisitos, seguranca, testes e plano de entregas.
 - `compose.yaml`: PostgreSQL local.
 

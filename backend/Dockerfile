@@ -1,4 +1,4 @@
-FROM maven:3.9-eclipse-temurin-21 AS compilacao
+FROM maven:3.9-eclipse-temurin-25 AS compilacao
 # PostgreSQL de teste exige usuário não privilegiado.
 RUN groupadd -r kiwi-build && useradd -m -g kiwi-build kiwi-build \
     && mkdir -p /app /home/kiwi-build/.m2 \
@@ -10,7 +10,7 @@ COPY --chown=kiwi-build:kiwi-build src src
 USER kiwi-build
 RUN mvn -B verify
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 RUN groupadd -r kiwi && useradd -r -g kiwi kiwi
 COPY --from=compilacao /app/target/kiwi-backend-0.1.0.jar aplicativo.jar

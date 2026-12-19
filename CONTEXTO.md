@@ -52,7 +52,7 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - Vercel para hospedagem da interface.
 
 ### Backend
-- Java 21.
+- Java 25.
 - Spring Boot.
 - Spring Security e validação de ID tokens Firebase.
 - JDBC/JdbcTemplate e serviços de domínio.
@@ -241,7 +241,7 @@ Antes de começar:
 
 - A Kiwi deve ser uma marca/ecossistema criativo, não apenas uma loja.
 - A experiência inicial deve ser gratuita e priorizar identidade e qualidade.
-- Stack definida em Next.js/TypeScript, Java 21/Spring Boot, PostgreSQL/Neon, Firebase Auth, Vercel e Railway.
+- Stack definida em Next.js/TypeScript, Java 25/Spring Boot, PostgreSQL/Neon, Firebase Auth, Vercel e Railway.
 - O usuário está aprendendo desenvolvimento e prefere código, comentários e documentação em português.
 - Organização de trabalho desejada: Kanban, entregas pequenas e critérios de aceitação.
 - Não confiar em Supabase como escolha padrão; a arquitetura atual usa PostgreSQL/Neon e backend Java próprio.

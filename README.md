@@ -7,7 +7,7 @@ Marca independente de cultura, arte, música, design e tecnologia.
 - Frontend Next.js, TypeScript e GSAP, com oito artes originais e ícones Kiwi em SVG.
 - Página inicial cinematográfica, responsiva, navegação, busca de módulos e Backstage com área de conta, perfil e salvos locais.
 - Três ferramentas locais: paleta, contraste e gradiente.
-- Backend Java 21, Spring Boot, Spring Security, PostgreSQL e Flyway.
+- Backend Java 25, Spring Boot, Spring Security, PostgreSQL e Flyway.
 - A API expõe uma rota pública de saúde e uma rota de identidade que exige ID token Firebase. Demais rotas estão fechadas.
 - Backstage usa Firebase Auth para a fase de testes de conta (Google, e-mail/senha, confirmação, recuperação e nome de exibição); curadoria musical e painel administrativo ainda não são serviços completos. O Java verifica ID tokens nas rotas autenticadas de identidade e favoritos; módulos de usuário e administração continuam bloqueados.
 - Os favoritos ficam no armazenamento local sem conta e podem ser sincronizados pelo endpoint autenticado `/api/v1/favoritos` quando `NEXT_PUBLIC_API_URL` aponta para o Java.
@@ -27,7 +27,7 @@ Abra http://localhost:3000. Use `npm run verificar` para verificar TypeScript e 
 
 ## Executar o backend
 
-Requisitos: JDK 21, Maven, Docker (opcional para o PostgreSQL local).
+Requisitos: JDK 25, Maven, Docker (opcional para o PostgreSQL local).
 
 Defina `BANCO_SENHA` no ambiente com uma senha forte e execute `docker compose up -d` na raiz.
 Configure as variáveis BANCO_URL, BANCO_USUARIO e BANCO_SENHA conforme o ambiente; consulte `.env.example`. Configure também FIREBASE_PROJETO_ID com o identificador do projeto de autenticação. Sem ele, a rota de identidade nega todos os tokens.
@@ -39,7 +39,7 @@ mvn verify
 mvn spring-boot:run
 ```
 
-A suíte usa um PostgreSQL 17 temporário, sem Docker ou credenciais de produção. Execute os testes com o JDK 21 completo e um usuário sem privilégios de administrador do sistema.
+A suíte usa um PostgreSQL 17 temporário, sem Docker ou credenciais de produção. Execute os testes com o JDK 25 completo e um usuário sem privilégios de administrador do sistema.
 
 A rota `GET /api/v1/saude` verifica se a API está respondendo. `GET /api/v1/identidade` valida o ID token recebido no cabeçalho Authorization Bearer e retorna somente UID e estado da verificação de e-mail. Não confere papel ou autorização para outros recursos. A conexão a uma instância PostgreSQL é necessária para iniciar a aplicação completa.
 

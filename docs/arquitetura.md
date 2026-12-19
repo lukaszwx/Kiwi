@@ -3,7 +3,7 @@
 Monólito modular, frontend e backend implantados separadamente.
 
 - Next.js/TypeScript, GSAP, CSS e ícones SVG; Three.js sob demanda.
-- Spring Boot, Java 21, Spring Security, JPA, PostgreSQL (Neon), Flyway.
+- Spring Boot, Java 25, Spring Security, JPA, PostgreSQL (Neon), Flyway.
 - Firebase Auth para identidade; verificar token, emissor, audiência, assinatura, expiração e revogação conforme a operação; vínculo pelo UID imutável.
 - Firebase Storage / Cloud Storage para mídia, acesso autorizado através do backend.
 - Vercel para frontend, Railway candidato para Java; ambientes separados.
