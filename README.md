@@ -67,6 +67,7 @@ Frontend: projeto Vercel com diretório raiz `frontend`. Backend: serviço Docke
 - Testar revogação, desativação, comportamento sem chave, rate limiting, auditoria e falha fechada em staging.
 - Completar autorização por proprietário/papel dos módulos privados e MFA administrativo.
 - Confirmar backups/restauração, observabilidade, rollback e smoke test HTTPS.
+- Confirmar o procedimento operacional de recuperação e rotação da chave das cápsulas.
 - Validar o dock móvel refinado em Android, iOS e navegadores físicos reais.
 
 ## Idioma do código

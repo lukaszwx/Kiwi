@@ -157,7 +157,7 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - O smoke test real criou duas contas temporárias, confirmou autenticação, selagem, listagem, isolamento entre UIDs, conflito da segunda cápsula, não abertura antes do prazo e exclusão. As contas temporárias foram removidas ao final.
 - A suíte local completa passou com 97 testes, zero falhas e zero erros usando JDK 25.
 - Os logs do deploy atual não registraram tokens, senhas, chave, ciphertext ou conteúdo privado de teste.
-- Ainda faltam: documentar recuperação/rotação da chave, abrir após prazo em teste controlado, comportamento sem chave, revogação/desativação real, auditoria/rate limiting específicos, CORS completo e plano de rollback.
+- Ainda faltam: abrir após prazo em teste controlado, comportamento sem chave, revogação/desativação real, auditoria/rate limiting específicos, CORS completo e plano de rollback.
 
 ## 7. Estado das notificações e uploads
 
@@ -178,7 +178,7 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - [x] Conferir variáveis do Railway sem revelar seus valores; confirmar `KIWI_CAPSULA_CHAVE` no serviço da API, não na tarefa de migração nem na Vercel.
 - [x] Confirmar que a chave decodifica para 32 bytes; não imprimir a chave nem o conteúdo decodificado.
 - [x] Confirmar backup seguro da chave.
-- [ ] Documentar procedimento de recuperação/rotação da chave.
+- [x] Documentar procedimento de recuperação/rotação da chave.
 - [x] Consultar `flyway_schema_history` no banco de staging e confirmar se V4 foi aplicada.
 - [x] Executar a tarefa de migração com usuário de migração e aplicar V4.
 - [x] Reaplicar/verificar privilégios mínimos da role `kiwi_runtime`.

@@ -23,6 +23,18 @@
 
 A credencial Firebase deve pertencer a uma conta de serviço dedicada com somente as permissões necessárias à consulta de usuários (Firebase Authentication Viewer, não Owner ou Admin). Preferir identidade federada/ADC quando disponível; a alternativa fora do Google Cloud é armazenar o JSON exclusivamente em uma variável secreta do serviço Java. Nunca colar JSON, senhas ou tokens no chat, Git ou Vercel. Se for usada uma chave, rotacioná-la de forma controlada.
 
+### Recuperação e rotação da chave das cápsulas
+
+- `KIWI_CAPSULA_CHAVE` é uma chave AES-256 exclusiva da API. O valor nunca deve ser registrado no Git, documentação, issue, chat ou logs.
+- Manter um backup seguro e separado do Railway, com acesso restrito ao responsável. O backup deve conter o valor original e uma indicação de quando foi criado.
+- Antes de rotacionar, confirmar que o deploy atual está estável e que existe plano de rollback. Não rotacionar durante uma janela de uso real sem autorização.
+- Gerar uma nova chave aleatória de exatamente 32 bytes e codificá-la em Base64. Validar o tamanho sem imprimir o valor.
+- Configurar a nova chave somente no serviço `kiwi-api`, nunca na tarefa de migração, Vercel ou frontend.
+- Fazer redeploy controlado da API e testar autenticação, selar, listar, excluir e falha fechada.
+- A troca de chave torna irrecuperáveis cápsulas cifradas com a chave anterior. Não remover o backup antigo antes de confirmar que não existem cápsulas reais que dependam dele.
+- Para uma rotação com conteúdo existente, executar um procedimento de recriptografia controlado antes de remover a chave anterior. Não usar o navegador para recriptografar conteúdo privado.
+- Após a confirmação, registrar apenas a data, o responsável, o deploy e o resultado da validação. Nunca registrar o valor da chave.
+
 ## Tarefa de migração
 
 1. Criar banco PostgreSQL 17 dedicado e duas roles distintas. A role de migração é proprietária das tabelas; `kiwi_runtime` não deve herdar `neon_superuser`, ser proprietária do banco nem ter CREATE, CREATEROLE, CREATEDB, SUPERUSER ou BYPASSRLS. Criar a role restrita mediante o SQL do provedor (não pela criação automática de role administrativa).
