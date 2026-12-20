@@ -83,10 +83,18 @@ A experiência completa de login e favoritos no navegador do proprietário deve 
 - Teste controlado local: abertura após prazo aprovada no PostgreSQL temporário; sem chave, listar/selar/abrir respondem 503 e excluir permanece disponível.
 - Os logs do deploy atual não registraram tokens, senhas, chave, ciphertext ou conteúdo privado de teste.
 - Revogação por exclusão confirmada em 19/12/2026: uma conta temporária foi excluída e o staging respondeu HTTP 401 ao receber seu ID token.
-- Desativação sem exclusão permanece pendente; a credencial atual é Firebase Authentication Viewer e não permite desativar contas.
+- Teste de desativação concluído em 19/12/2026: uma conta temporária foi desativada, o token antigo respondeu HTTP 401 e a conta foi excluída ao final.
+- O script manteve o token em memória, não salvou credenciais e confirmou cleanup de todas as contas temporárias. Nenhum usuário real foi alterado.
 - Rate limiting confirmado em 19/12/2026: 61 consultas simultâneas autenticadas à API produziram 60 respostas 200 e 1 resposta 429.
 - Auditoria confirmada em 19/12/2026: `auditoria_seguranca` contém `SELAR_CAPSULA=SUCESSO` e `EXCLUIR_CAPSULA=SUCESSO`. Tentativas negadas e abertura bem-sucedida continuam pendentes.
 - Pendências: limites de requisição/falha fechada e plano de rollback.
+
+## Fase atual e ponto de parada
+
+- Fase: P1 — segurança e confiabilidade.
+- Concluído: revogação por exclusão, desativação sem exclusão, CORS/HTTPS/CSP, rate limiting por UID e auditoria de selar/excluir.
+- Próxima etapa: confirmar auditoria de tentativas negadas e abertura bem-sucedida das cápsulas.
+- Não realizado: alterações de código, alteração de variáveis do Railway, testes em produção ou alteração de usuários reais.
 
 
 ## Validação de preparação (18/12/2026)

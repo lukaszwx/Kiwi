@@ -156,12 +156,13 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - O serviço `kiwi-api` foi implantado com o mesmo commit e iniciou com sucesso. Prontidão e saúde responderam HTTP 200; a rota de cápsulas sem token respondeu HTTP 401.
 - O smoke test real criou duas contas temporárias, confirmou autenticação, selagem, listagem, isolamento entre UIDs, conflito da segunda cápsula, não abertura antes do prazo e exclusão. As contas temporárias foram removidas ao final.
 - Em 19/12/2026, uma conta Firebase temporária foi excluída pelo próprio usuário e o staging respondeu HTTP 401 ao receber seu ID token. Isso confirmou revogação por exclusão.
-- Desativação sem exclusão permanece pendente porque a credencial atual é Firebase Authentication Viewer e não possui permissão para desativar contas.
+- Em 19/12/2026, uma conta temporária foi desativada pelo teste controlado e o token antigo respondeu HTTP 401. A conta foi excluída ao final e nenhuma conta temporária permaneceu.
+- O teste manteve o token em memória, não salvou credenciais e não alterou usuários reais.
 - A suíte local completa passou com 98 testes, zero falhas e zero erros usando JDK 25.
 - O teste controlado de abertura após prazo alterou a data no PostgreSQL temporário e confirmou o conteúdo após 365 dias.
 - O teste unitário sem chave confirmou HTTP 503 em listar, selar e abrir; excluir permaneceu disponível.
 - Os logs do deploy atual não registraram tokens, senhas, chave, ciphertext ou conteúdo privado de teste.
-- Ainda faltam: abrir após prazo em teste controlado, comportamento sem chave, revogação/desativação real, auditoria/rate limiting específicos, CORS completo e plano de rollback.
+- Ainda faltam: auditoria de tentativas negadas e abertura bem-sucedida, autorização por recurso/MFA, backups, observabilidade, rollback e revisão dos limites/falha fechada.
 
 ## 7. Estado das notificações e uploads
 
@@ -193,7 +194,7 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 
 ### P1 — Segurança e confiabilidade
 - [x] Validar revogação por exclusão de conta com Firebase Admin/ADC em staging.
-- [ ] Validar desativação sem exclusão com credencial administrativa adequada.
+- [x] Validar desativação sem exclusão com credencial administrativa adequada.
 - [x] Confirmar rate limiting para cápsulas com 60 respostas 200 e a 61ª resposta 429.
 - [x] Confirmar auditoria de sucesso para selar e excluir cápsulas.
 - [ ] Confirmar auditoria de tentativas negadas e abertura bem-sucedida.
@@ -202,6 +203,13 @@ O início é gratuito, com foco na identidade, na experiência e na construção
 - [ ] Configurar/confirmar backups, restauração, observabilidade e rollback.
 - [x] Confirmar CORS, HTTPS e CSP no staging.
 - [ ] Revisar limites de requisição e falha fechada.
+
+### Fase atual e ponto de parada
+- **Fase atual:** P1 — segurança e confiabilidade.
+- **Última etapa concluída:** teste controlado de desativação Firebase no staging, com login HTTP 200, desativação aprovada, token antigo HTTP 401 e cleanup concluído.
+- **Próxima etapa:** confirmar auditoria de tentativas negadas e abertura bem-sucedida das cápsulas.
+- **Não foi feito nesta fase:** alterar código da aplicação, alterar variáveis do Railway, testar produção ou modificar usuários reais.
+- **Bloqueio atual:** nenhuma etapa de revogação está bloqueada; a próxima prioridade é a auditoria específica das cápsulas.
 
 ### P2 — Notificações persistentes
 - [ ] Modelar tabela de notificações por usuário e migração Flyway.

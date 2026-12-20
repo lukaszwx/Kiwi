@@ -31,8 +31,8 @@ Spring Security permite GET /api/v1/saude publicamente e exige ID token Firebase
 
 ## Pendências externas e funcionais
 
-- Fornecer ADC/credencial administrativa ao ambiente antes de habilitar a verificação real de revogação.
-- Validar desativação sem exclusão e falha fechada em staging com contas temporárias. Revogação por exclusão já foi confirmada.
+- Manter a credencial administrativa do Firebase somente no serviço da API e revisar periodicamente sua permissão mínima.
+- Desativação sem exclusão foi validada em staging com conta temporária; revogação por exclusão também foi confirmada.
 - Separar roles de migração e runtime no PostgreSQL.
 - Configurar Neon/Railway, PostgreSQL com TLS, secrets, HTTPS, backup e rollback.
 - CORS/HTTPS/CSP do staging confirmados com origem oficial permitida e origem externa negada. Executar smoke test real em produção.

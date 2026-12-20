@@ -60,11 +60,9 @@ Frontend: projeto Vercel com diretório raiz `frontend`. Backend: serviço Docke
 
 ## Pendências antes da implantação
 
-- Fornecer credencial administrativa Firebase real via ADC e habilitar `FIREBASE_ADMIN_REVOGACAO=true`.
-- Concluir o teste controlado de abertura após o prazo.
-- Definir uma origem HTTPS real em `KIWI_FRONTEND_ORIGEM` e testar CORS.
+- Confirmar auditoria de tentativas negadas e abertura bem-sucedida das cápsulas.
 - Executar o build Docker em ambiente com Docker disponível.
-- Testar revogação, desativação, comportamento sem chave, rate limiting, auditoria e falha fechada em staging.
+- Confirmar falha fechada sem chave e revisar limites, auditoria e rollback em staging.
 - Completar autorização por proprietário/papel dos módulos privados e MFA administrativo.
 - Confirmar backups/restauração, observabilidade, rollback e smoke test HTTPS.
 - Confirmar o procedimento operacional de recuperação e rotação da chave das cápsulas.

@@ -23,16 +23,16 @@
   - ✅ Código, migração V4, chave válida, grants mínimos e deploy da API no staging validados em 19/12/2026.
   - ✅ Smoke test real aprovado: autenticação, selar, listar, isolamento entre UIDs, conflito, não abrir antes do prazo e exclusão.
   - ✅ Abertura após prazo e comportamento sem chave validados em testes controlados.
-  - ⚠️ Pendente: revogação/desativação, auditoria/rate limiting, CORS completo e rollback.
+  - ⚠️ Pendente: auditoria de tentativas negadas/abertura, limites/falha fechada e rollback.
 - [ ] Revogação real em staging/produção, autorização por recurso completa, proteção contra abuso e implantação do backend
   - ✅ Código preparado: Firebase Admin/ADC, status ATIVO, papel ADMIN, rate limit por UID, auditoria V3 e validação de produção.
   - ✅ Staging atualizado com o commit atual, V4 aplicada, chave válida e smoke test de cápsulas aprovado.
-  - ✅ Revogação por exclusão confirmada no staging com conta temporária.
+  - ✅ Revogação por exclusão e desativação confirmadas no staging com conta temporária.
   - ✅ CORS/HTTPS/CSP do staging confirmados.
   - ✅ Rate limiting por UID confirmado no staging.
   - ✅ Auditoria de selar/excluir confirmada no staging.
-  - ⚠️ Pendente externo: desativação sem exclusão, auditoria de tentativas negadas/abertura, build Docker local e implantação final.
-  - ⚠️ Pendente funcional: MFA administrativo, auditoria administrativa completa, autorização por proprietário/papel e testes de revogação em staging.
+  - ⚠️ Pendente externo: auditoria de tentativas negadas/abertura, build Docker local e implantação final.
+  - ⚠️ Pendente funcional: MFA administrativo, auditoria administrativa completa, autorização por proprietário/papel e testes adicionais em staging.
 - [x] Três ferramentas de cor locais
 - [x] API de saúde e migração inicial
 - [x] Dock móvel refinado em 19/12/2026
